@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAR CUT STEEL 69 — ระบบถอดปริมาณเหล็กด้วย AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#0B1F3A;--navy2:#12325C;--orange:#FF6B1A;--orange2:#FF8A45;--grey:#E5E7EB;
+--green:#16A34A;--red:#DC2626;--amber:#F59E0B;--txt:#1F2937;--muted:#6B7280;--line:#D1D5DB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Kanit',sans-serif;background:#F1F5F9;color:var(--txt);font-size:15px}
+.hide{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-weight:500}
+button:disabled{opacity:.45;cursor:not-allowed!important;transform:none!important;filter:grayscale(35%)}
+input,select{font-family:inherit;font-size:15px;padding:11px;border:1.5px solid var(--line);border-radius:10px;width:100%;background:#fff}
+input:disabled,select:disabled{background:#F1F5F9;color:#94A3B8}
+input:focus,select:focus{outline:none;border-color:var(--orange)}
+.btn{background:var(--orange);color:#fff;padding:14px 24px;font-size:16px;min-height:52px;transition:.2s}
+.btn:hover:not(:disabled){background:var(--orange2);transform:translateY(-1px)}
+.btn-nav{background:var(--navy);color:#fff;padding:10px 16px;min-height:44px;border:1px solid #2A4A75}
+.btn-sm{padding:8px 14px;font-size:14px;min-height:38px;background:var(--navy);color:#fff}
+.btn-xs{padding:4px 10px;font-size:12.5px;min-height:30px;border-radius:8px;background:var(--navy);color:#fff;white-space:nowrap}
+.btn-green{background:var(--green);color:#fff}.btn-red{background:var(--red);color:#fff}
+.btn-grey{background:var(--grey);color:var(--txt)}
+label{display:block;font-weight:500;margin-bottom:6px;font-size:14px}
+.field{margin-bottom:15px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+background:linear-gradient(135deg,rgba(11,31,58,.96),rgba(18,50,92,.9)),
+url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="90" height="90"><rect width="90" height="90" fill="%230B1F3A"/><path d="M0 45h90M45 0v90" stroke="%231b3a63" stroke-width="2"/></svg>')}
+.lw{display:flex;gap:56px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1080px}
+.brand{text-align:center;color:#fff;animation:fu .9s ease}
+.logo{width:148px;height:148px;margin:0 auto 16px}
+.anim{stroke-dasharray:420;animation:dr 1.6s ease forwards}
+@keyframes dr{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.brand h1{font-size:40px;font-weight:700;letter-spacing:2px}
+.brand h1 span{color:var(--orange)}
+.brand p{color:#9FB3C8;margin-top:8px;font-size:16px}
+.glass{background:rgba(255,255,255,.97);border-radius:20px;padding:34px;width:390px;box-shadow:0 22px 60px rgba(0,0,0,.45);animation:fu 1.1s ease}
+.glass h2{color:var(--navy);font-size:23px;margin-bottom:4px}
+.glass .sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.hint{background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:10px;font-size:13px;color:#9A3412;margin-top:14px;text-align:center}
+#app{min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;padding:0 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.25);flex-wrap:wrap}
+.hlogo{display:flex;align-items:center;gap:9px;padding:11px 0;font-weight:700;letter-spacing:1px;font-size:15px}
+.hlogo svg{width:32px;height:32px}
+nav{display:flex;gap:3px;flex:1;flex-wrap:wrap}
+.tab{background:transparent;color:#B9C7D6;padding:9px 12px;border-radius:8px;font-size:13.5px}
+.tab:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab.active{background:var(--orange);color:#fff}
+.hright{display:flex;align-items:center;gap:9px}
+.avatar{width:35px;height:35px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-weight:600}
+.savebox{font-size:11.5px;color:#9FB3C8;text-align:right}
+main{flex:1;padding:18px;max-width:1560px;width:100%;margin:0 auto}
+.lockbar{padding:10px 15px;border-radius:10px;margin-bottom:14px;font-size:14px;font-weight:500;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lock-edit{background:#DCFCE7;color:#14532D;border-left:5px solid var(--green)}
+.lock-view{background:#FEF3C7;color:#78350F;border-left:5px solid var(--amber)}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:11px}.crumb b{color:var(--navy)}
+.card{background:#fff;border-radius:14px;padding:19px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+.card h3{color:var(--navy);font-size:17.5px;margin-bottom:4px}
+.card .desc{color:var(--muted);font-size:13px;margin-bottom:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+@media(max-width:980px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.kpi{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:17px}
+.kpi .l{font-size:12.5px;color:#9FB3C8}.kpi .v{font-size:27px;font-weight:700;margin-top:3px}
+.kpi .u{font-size:12.5px;color:var(--orange2);font-weight:500}
+.kpi.o{background:linear-gradient(135deg,#C2410C,var(--orange))}.kpi.o .u{color:#FFEDD5}
+.kpi.g{background:linear-gradient(135deg,#15803D,#22C55E)}.kpi.g .u{color:#DCFCE7}
+.kpi.r{background:linear-gradient(135deg,#991B1B,#EF4444)}.kpi.r .u{color:#FEE2E2}
+.pcard{border:2px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;transition:.2s;background:#fff}
+.pcard:hover{border-color:var(--orange);transform:translateY(-2px)}
+.pcard h4{color:var(--navy);font-size:15.5px}
+.pcard .code{font-size:12px;color:var(--orange);font-weight:600}
+.pcard .meta{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.6}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-lock{background:#FEF3C7;color:#92400E}.b-free{background:#DCFCE7;color:#166534}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+@media(max-width:900px){.cats{grid-template-columns:repeat(3,1fr)}}
+.cat{background:#fff;border:2.5px solid var(--line);border-radius:12px;padding:13px 5px;text-align:center;transition:.2s;position:relative}
+.cat:hover{border-color:var(--orange2)}
+.cat.on{border-color:var(--orange);background:#FFF7ED;box-shadow:0 0 0 4px rgba(255,107,26,.15)}
+.cat .ico{font-size:25px;display:block;margin-bottom:3px}
+.cat .nm{font-size:12.5px;font-weight:600;color:var(--navy);display:block}
+.cat .sym{font-size:10.5px;color:var(--orange);font-weight:700}
+.cat .bs{font-size:10.5px;color:var(--muted);display:block}
+.cat .cnt{position:absolute;top:-8px;right:-8px;background:var(--green);color:#fff;border-radius:20px;font-size:11px;padding:2px 7px;font-weight:700}
+.tblwrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+th{background:var(--navy);color:#fff;padding:10px 8px;text-align:left;font-weight:500;white-space:nowrap;font-size:12.5px}
+td{padding:8px;border-bottom:1px solid #EEF2F6;white-space:nowrap;vertical-align:middle}
+tbody tr:hover{background:#F8FAFC}
+tr.grp td{background:#EFF6FF;font-weight:600;color:var(--navy)}
+tfoot td{background:#F1F5F9;font-weight:700;border-top:2px solid var(--navy)}
+.lyrow>td{background:#FFFBF5!important;padding:12px 14px;white-space:normal;border-bottom:2px solid #FED7AA}
+.lytbl th{background:#334155;font-size:12px;padding:7px}
+.lytbl td{padding:5px 6px;font-size:12.5px}
+.lytbl input,.lytbl select{padding:5px;font-size:13px}
+.rtag{padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;display:inline-block}
+.r-main{background:#DBEAFE;color:#1E40AF}.r-sec{background:#EDE9FE;color:#5B21B6}.r-tie{background:#FFEDD5;color:#9A3412}
+.r-basis{background:#E0F2FE;color:#075985}
+.unit{font-size:11.5px;color:var(--muted);margin-top:2px}
+.conf{padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:600}
+.c-hi{background:#DCFCE7;color:#166534}.c-md{background:#FEF3C7;color:#92400E}.c-lo{background:#FEE2E2;color:#991B1B}
+.src-new{background:#DBEAFE;color:#1E40AF;padding:2px 8px;border-radius:20px;font-size:11.5px}
+.src-stk{background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:20px;font-size:11.5px}
+.segtxt{font-family:Consolas,monospace;font-size:12px;color:#334155}
+.drop{border:2.5px dashed var(--line);border-radius:12px;padding:26px;text-align:center;background:#FAFBFC;transition:.2s;cursor:pointer}
+.drop:hover{border-color:var(--orange);background:#FFF7ED}
+.drop .i{font-size:38px}
+.subtabs{display:flex;gap:5px;border-bottom:2px solid var(--line);margin-bottom:15px;flex-wrap:wrap}
+.subtab{background:transparent;color:var(--muted);padding:10px 15px;border-radius:8px 8px 0 0;font-size:14px}
+.subtab.on{background:var(--navy);color:#fff}
+.vis{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:11px}
+.vis .t{font-size:12.5px;font-weight:600;color:var(--navy);margin-bottom:7px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.vis .dim{font-size:12px;color:#0F766E;background:#CCFBF1;border-radius:6px;padding:3px 8px;display:inline-block;margin-bottom:6px}
+.vis .fx{font-size:12px;color:var(--muted);margin-top:4px}
+.chartbox{position:relative;height:285px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;padding:13px 20px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:999;animation:fu .3s;max-width:380px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(11,31,58,.72);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal .box{background:#fff;border-radius:16px;padding:25px;max-width:470px;width:100%}
+.modal h3{color:var(--navy);margin-bottom:9px}
+.filters{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-bottom:13px}
+@media(max-width:1100px){.filters{grid-template-columns:repeat(2,1fr)}}
+.note{background:#EFF6FF;border-left:4px solid var(--navy2);padding:11px;border-radius:8px;font-size:13px;margin-bottom:13px;line-height:1.7}
+.warn{background:#FEF3C7;border-left:4px solid var(--amber);padding:11px;border-radius:8px;font-size:13px;margin-bottom:13px}
+.okbox{background:#DCFCE7;border-left:4px solid var(--green);padding:11px;border-radius:8px;font-size:13px;margin-bottom:13px}
+.opt{display:flex;gap:10px;align-items:center;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:10px 13px;font-size:13.5px;margin:13px 0 12px}
+.opt input{width:20px;height:20px;flex:none}
+.steelcard{border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.steelcard .top{padding:13px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}
+.steelcard .top b{font-size:18px}
+.steelcard .bd{padding:11px;font-size:12.5px;line-height:1.85}
+.bar-vis{height:13px;background:var(--grey);border-radius:7px;overflow:hidden;min-width:80px}
+.bar-vis i{display:block;height:100%;background:var(--green)}
+#pdfCanvas{max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:8px;display:block;margin:12px auto 0}
+.prog{height:8px;background:var(--grey);border-radius:5px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--orange);width:0;transition:width .3s}
+@media print{header,nav,.btn,.btn-nav,.btn-sm,.btn-xs,.lockbar,.filters,.opt{display:none!important}
+main{padding:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- ================= ส่วนที่ 1 : LOG-IN ================= -->
+<div id="login">
+ <div class="lw">
+  <div class="brand">
+   <svg class="logo" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#FF6B1A" stroke-width="4" class="anim"/>
+    <circle cx="60" cy="60" r="40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>
+    <line x1="16" y1="60" x2="104" y2="60" stroke="#FF6B1A" stroke-width="6" class="anim"/>
+    <line x1="60" y1="16" x2="60" y2="104" stroke="#fff" stroke-width="3" opacity=".5"/>
+    <circle cx="60" cy="60" r="15" fill="#FF6B1A"/>
+    <text x="60" y="67" text-anchor="middle" fill="#0B1F3A" font-size="17" font-weight="700" font-family="Kanit">69</text>
+   </svg>
+   <h1>BAR CUT <span>STEEL</span> 69</h1>
+   <p>ถอดปริมาณเหล็กด้วย AI แม่นยำ ทุกเส้น</p>
+   <p style="font-size:13px;color:#7A90A8;margin-top:5px">มาตรฐาน มอก. 20-2559 / 24-2559 และ ACI 318-19</p>
+  </div>
+  <div class="glass">
+   <div id="stepLogin">
+    <h2>เข้าสู่ระบบ</h2><div class="sub">ระบบจัดทำรายการ Bar Cut List ออนไลน์</div>
+    <div class="field"><label>ชื่อผู้ใช้ (User)</label><input id="u" placeholder="engineer"></div>
+    <div class="field"><label>รหัสผ่าน (Password)</label><input id="p" type="password" placeholder="1234"></div>
+    <button class="btn" style="width:100%" onclick="doLogin()">เข้าสู่ระบบ →</button>
+    <div class="hint">ทดสอบ: <b>admin</b> · <b>engineer</b> · <b>foreman</b> · <b>viewer</b> | รหัส <b>1234</b></div>
+   </div>
+   <div id="stepProject" class="hide">
+    <h2>เลือกโครงการ</h2><div class="sub" id="welcomeTxt"></div>
+    <input id="psearch" placeholder="ค้นหาโครงการ..." oninput="renderProjects()" style="margin-bottom:11px">
+    <div id="plist" style="display:grid;gap:9px;max-height:280px;overflow-y:auto;margin-bottom:13px"></div>
+    <button class="btn" style="width:100%" onclick="newProject()">+ สร้างโครงการใหม่</button>
+    <button class="btn-grey" style="width:100%;padding:10px;margin-top:8px" onclick="backLogin()">← เปลี่ยนผู้ใช้</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hide">
+<header>
+ <div class="hlogo">
+  <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#FF6B1A" stroke-width="8"/>
+  <line x1="16" y1="60" x2="104" y2="60" stroke="#fff" stroke-width="9"/><circle cx="60" cy="60" r="17" fill="#FF6B1A"/></svg>
+  BAR CUT STEEL 69</div>
+ <nav id="nav"></nav>
+ <div class="hright">
+  <div class="savebox"><span id="saveStat">พร้อมใช้งาน</span></div>
+  <button class="btn-nav" onclick="saveAll(1)">Save</button>
+  <button class="btn-nav" style="background:#7F1D1D" onclick="askLogout()">Log-out</button>
+  <div class="avatar" id="av">E</div>
+ </div>
+</header>
+<main>
+ <div id="lockbar" class="lockbar lock-edit"></div>
+ <div class="crumb" id="crumb"></div>
+
+ <!-- ===== ส่วนที่ 2 ===== -->
+ <section id="s2" class="page">
+  <div class="card">
+   <h3>ส่วนที่ 2 · ข้อมูลโครงการ</h3>
+   <div class="desc">กรอกข้อมูลหลักของโครงการ · หากเปิดจากโครงการเดิม ระบบจะข้ามหน้านี้ไปหน้าถัดไปอัตโนมัติ</div>
+   <div class="grid2">
+    <div>
+     <div class="field"><label>รหัสโครงการ *</label>
+      <div style="display:flex;gap:8px"><input id="f_code" oninput="prev()"><button class="btn-sm" onclick="genCode()">สร้างออโต้</button></div></div>
+     <div class="field"><label>ชื่อโครงการ *</label><input id="f_name" oninput="prev()" maxlength="120"></div>
+     <div class="field"><label>เจ้าของโครงการ *</label><input id="f_owner" oninput="prev()"></div>
+     <div class="field"><label>ผู้รับเหมาโครงการ *</label><input id="f_contractor" oninput="prev()"></div>
+    </div>
+    <div class="card" style="background:#F8FAFC;margin:0">
+     <h3 style="font-size:15px">พรีวิวหัวรายงาน</h3>
+     <div class="desc">หัวกระดาษที่จะออกใน Excel และ PDF</div>
+     <div style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px;font-size:13px;line-height:2">
+      <div style="border-bottom:2px solid var(--navy);padding-bottom:7px;margin-bottom:7px;color:var(--navy);font-weight:700">BAR CUT LIST — BAR CUT STEEL 69</div>
+      <div><b>รหัส:</b> <span id="pv_code">—</span></div>
+      <div><b>โครงการ:</b> <span id="pv_name">—</span></div>
+      <div><b>เจ้าของ:</b> <span id="pv_owner">—</span></div>
+      <div><b>ผู้รับเหมา:</b> <span id="pv_contractor">—</span></div>
+      <div><b>วันที่:</b> <span id="pv_date">—</span></div>
+     </div>
+    </div>
+   </div>
+   <h3 style="margin-top:14px;font-size:16px">ค่าทางวิศวกรรม (ใช้ในทุกสูตรของส่วนที่ 4)</h3>
+   <div class="grid4" style="margin-top:11px">
+    <div class="field"><label>f'c (ksc)</label><input id="f_fc" type="number" value="280"></div>
+    <div class="field"><label>fy เหล็กข้ออ้อย (ksc)</label><input id="f_fy" type="number" value="4000"></div>
+    <div class="field"><label>fy เหล็กกลม (ksc)</label><input id="f_fyr" type="number" value="2400"></div>
+    <div class="field"><label>เกณฑ์เศษใช้ต่อได้ (m)</label><input id="f_scrap" type="number" step="0.05" value="0.60"></div>
+   </div>
+   <button class="btn" style="width:100%" onclick="saveProject()">Save และไปต่อ ▶</button>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 3 ===== -->
+ <section id="s3" class="page hide">
+  <div class="card">
+   <h3>ส่วนที่ 3 · เลือกหมวดงาน ชั้น และโซน</h3>
+   <div class="desc">ข้อมูลแต่ละ ชั้น × โซน เก็บแยกอิสระ · เปลี่ยนชั้นหรือโซนแล้วกลับมา ข้อมูลยังอยู่ครบ</div>
+   <div class="cats" id="cats"></div>
+   <div class="grid3" style="margin-top:15px">
+    <div class="field"><label>ชั้นที่ทำงาน (Base 1–5, Floor 1–50)</label><select id="selFloor" onchange="ctxChange()"></select></div>
+    <div class="field"><label>โซนที่ทำงาน (Zone 1–10)</label><select id="selZone" onchange="ctxChange()"></select></div>
+    <div class="field"><label>สถานะงานในชั้น/โซนนี้</label><input id="ctxStat" readonly style="background:#F1F5F9"></div>
+   </div>
+   <div class="note" id="dimLegend" style="margin-bottom:0"></div>
+  </div>
+
+  <div class="card">
+   <h3>Upload ไฟล์แบบงานโครงสร้าง (PDF / JPG / PNG)</h3>
+   <div class="desc">แบบแปลนและแบบขยาย: ฐานราก (F) · เสา (C) · คาน (B) · พื้น (S, FS) · ผนัง (SW) · บันได (ST) · PDF อ่านชั้นข้อความ · รูปภาพอ่านด้วย OCR</div>
+   <div class="drop" onclick="document.getElementById('fileIn').click()">
+    <div class="i">📄</div><div style="font-weight:600;margin-top:5px">คลิกเพื่อ Upload ไฟล์แบบโครงสร้าง</div>
+    <div style="font-size:12px;color:var(--muted)">รองรับ .pdf .jpg .jpeg .png</div>
+   </div>
+   <input type="file" id="fileIn" accept="application/pdf,image/jpeg,image/png" class="hide" onchange="loadFile(this)">
+   <div class="prog" id="prog" style="display:none"><i id="progBar"></i></div>
+   <div id="fileInfo" class="hide" style="margin-top:11px"></div>
+   <canvas id="pdfCanvas" class="hide"></canvas>
+   <div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap">
+    <button id="btnAi1" class="btn" style="background:var(--navy)" onclick="aiRead(0)" disabled>🤖 Calculate — ให้ AI อ่านแบบหมวดที่เลือก</button>
+    <button id="btnAi2" class="btn-sm btn-green" onclick="aiRead(1)" disabled>🤖 อ่านทุกหมวดพร้อมกัน</button>
+   </div>
+   <div class="unit" id="aiHint" style="margin-top:8px;font-size:13px"></div>
+  </div>
+
+  <div class="card">
+   <h3>ข้อมูลชิ้นส่วนและเหล็กเสริม — คิดปริมาณต่อหน่วย แล้วคูณตัวคูณ</h3>
+   <div class="desc">ระบุ b, L, h ตามแบบ · กด <b>▼ เหล็กเสริม</b> เพื่อเพิ่มหรือแก้ไขเหล็กแกนหลัก แกนรอง และปลอก · ตัวคูณคำนวณอัตโนมัติจากจำนวนและขนาด หรือพิมพ์ค่าตามแบบได้เอง</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn-sm" style="background:var(--orange)" onclick="addMember()">+ เพิ่มรายการ (หมวดที่เลือก)</button>
+    <button class="btn-sm btn-grey" onclick="selAll(1)">✔ เลือกทั้งหมด</button>
+    <button class="btn-sm btn-grey" onclick="selAll(0)">✖ ไม่เลือกเลย</button>
+    <button class="btn-sm btn-green" onclick="selHigh()">เลือกเฉพาะเชื่อมั่น ≥85%</button>
+    <button class="btn-sm btn-grey" onclick="openAll()">▼▲ เปิด/ปิดเหล็กเสริมทั้งหมด</button>
+   </div>
+   <div class="tblwrap"><table>
+    <thead><tr><th>✔</th><th>หมวด</th><th>Mark</th><th>จำนวน</th><th>b (m)</th><th>L (m)</th><th>h (m)</th>
+    <th>หลักการคิด</th><th>ตัวคูณ</th><th>เหล็กเสริม</th><th>นน./หน่วย</th><th>นน.รวม</th><th>เชื่อมั่น</th><th></th></tr></thead>
+    <tbody id="memBody"></tbody></table></div>
+   <label class="opt"><input type="checkbox" id="optCover" onchange="setCover(this.checked)">
+    <span><b>หักระยะหุ้มคอนกรีต (Cover) ตาม ACI</b> — ไม่ติ๊ก: ท่อนตรงของเหล็กยาว<b>เท่ากับ b, L, h ตามแบบพอดี</b> · ติ๊ก: หัก 2 × cover (ฐานราก 0.075 · เสา/คาน 0.040 · พื้น/ผนัง/บันได 0.020 m)</span></label>
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div style="font-size:14px;color:var(--muted)">เลือกแล้ว <b id="selCount" style="color:var(--orange)">0</b> จาก <b id="totCount">0</b> รายการ · น้ำหนักประมาณ <b id="selW" style="color:var(--navy)">0.00</b> kg</div>
+    <button class="btn" onclick="calculate()">⚙ Calculate คำนวณเหล็ก ▶</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 4 ===== -->
+ <section id="s4" class="page hide">
+  <div class="grid4" id="calcKpi"></div>
+  <div class="card">
+   <h3>ส่วนที่ 4 · รายการ Bar Cut List (BBS)</h3>
+   <div class="desc">ยาวตัด = ผลรวมท่อนตรง + ขอ/ระยะทาบ − ระยะหักรวม โดยระยะหักรวม = จำนวนจุดงอจริง × 2 × db (db เป็นเส้นผ่านศูนย์กลางเหล็ก หน่วย m) · จำนวน = เส้นต่อหน่วยอ้างอิง × ตัวคูณ · RB 10.00 m · DB 12.00 m</div>
+   <div class="filters">
+    <select id="fl_cat" onchange="renderBBS()"><option value="">ทุกหมวดงาน</option></select>
+    <select id="fl_role" onchange="renderBBS()"><option value="">ทุกประเภท</option><option value="main">แกนหลัก</option><option value="sec">แกนรอง</option><option value="tie">ปลอก</option></select>
+    <select id="fl_type" onchange="renderBBS()"><option value="">ทุกชนิด</option><option>RB</option><option>DB</option></select>
+    <select id="fl_size" onchange="renderBBS()"><option value="">ทุกขนาด</option></select>
+    <select id="fl_floor" onchange="renderBBS()"><option value="">ทุกชั้น</option></select>
+    <select id="fl_zone" onchange="renderBBS()"><option value="">ทุกโซน</option></select>
+    <select id="fl_src" onchange="renderBBS()"><option value="">ทุกที่มา</option><option value="new">เหล็กใหม่</option><option value="stock">จากคลังเศษ</option></select>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px">
+    <input id="fl_q" placeholder="ค้นหา Mark หรือรายละเอียด..." oninput="renderBBS()" style="max-width:260px">
+    <button class="btn-sm btn-green" onclick="exportBBS()">📊 Export Excel (6 ชีต)</button>
+    <button class="btn-sm" onclick="window.print()">🖨 พิมพ์ / PDF</button>
+   </div>
+   <div class="tblwrap"><table>
+    <thead><tr><th>Mark</th><th>ประเภท</th><th>รายละเอียดเหล็ก</th><th>ขนาด / เกรด</th><th>Shape</th>
+    <th>ขนาดตามแบบ (m)</th><th>ยาวตัด (m)</th><th>เส้น/หน่วย × ตัวคูณ</th><th>จำนวนรวม</th><th>นน./เส้น (kg)</th><th>นน.รวม (kg)</th>
+    <th>หมวดงาน</th><th>ชั้น</th><th>โซน</th><th>ที่มา</th></tr></thead>
+    <tbody id="bbsBody"></tbody><tfoot id="bbsFoot"></tfoot></table></div>
+  </div>
+  <div class="card">
+   <h3>สรุปปริมาณต่อหน่วย (Per-Unit Quantity)</h3>
+   <div class="desc">ฐานราก: kg/ฐาน · เสา/ผนัง: kg/m สูง · คาน: kg/m ยาว · พื้น/บันได: kg/m² → คูณตัวคูณ = น้ำหนักรวม</div>
+   <div class="tblwrap"><table>
+    <thead><tr><th>Mark</th><th>หมวดงาน</th><th>ชั้น / โซน</th><th>ขนาดตามแบบ b × L × h (m)</th><th>จำนวน</th><th>หลักการคิด</th><th>นน./หน่วย</th><th>ตัวคูณ</th><th>นน.รวม (kg)</th></tr></thead>
+    <tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div>
+  </div>
+  <div class="grid2">
+   <div class="card">
+    <h3>รูปแบบการตัดเหล็ก (Cutting Pattern)</h3>
+    <div class="desc">1 แถบ = เหล็ก 1 เส้น · แต่ละช่อง = ชิ้นที่ตัด (Mark-ส่วน · ยาวตัดจาก b, L, h) · เขียว = เศษเข้าคลัง · เทา = เศษทิ้ง · * = ท่อนต่อทาบ</div>
+    <button class="btn-sm" style="background:var(--orange);margin-bottom:11px" onclick="playCut()">▶ เล่น Animation ตัดเหล็ก</button>
+    <div id="cutVis" style="max-height:600px;overflow-y:auto"></div>
+   </div>
+   <div class="card">
+    <h3>รูปแบบการดัดเหล็ก (Bending Shape)</h3>
+    <div class="desc">วาดตามสัดส่วนจริงของท่อนที่ได้จากส่วนที่ 3 · ระยะหักรวมคำนวณจากจำนวนจุดงอจริง × 2 × db · สีส้ม = ระยะทาบ</div>
+    <button class="btn-sm" style="background:var(--orange);margin-bottom:11px" onclick="playBend()">▶ เล่น Animation ดัดเหล็ก</button>
+    <div id="bendVis" style="max-height:600px;overflow-y:auto"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 5 ===== -->
+ <section id="s5" class="page hide">
+  <div class="grid4" id="invKpi"></div>
+  <div class="card">
+   <h3>ส่วนที่ 5 · คลังสะสมเหล็ก</h3>
+   <div class="desc" id="invDesc"></div>
+   <div class="subtabs">
+    <button class="subtab on" onclick="invTab(0,this)">① ปริมาณเหล็กตามรายการ</button>
+    <button class="subtab" onclick="invTab(1,this)">② เศษใช้งานต่อได้</button>
+    <button class="subtab" onclick="invTab(2,this)">③ เศษใช้ต่อไม่ได้</button>
+   </div>
+   <div id="inv0"></div><div id="inv1" class="hide"></div><div id="inv2" class="hide"></div>
+   <button class="btn-sm btn-green" style="margin-top:13px" onclick="exportInv()">📊 Export คลังเป็น Excel</button>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 6 ===== -->
+ <section id="s6" class="page hide">
+  <div class="grid4" id="dashKpi"></div>
+  <div class="grid3">
+   <div class="card"><h3 style="font-size:16px">สัดส่วนตามขนาดเหล็ก</h3><div class="chartbox"><canvas id="c1"></canvas></div></div>
+   <div class="card"><h3 style="font-size:16px">สัดส่วนตามชนิดเหล็ก RB / DB</h3><div class="chartbox"><canvas id="c2"></canvas></div></div>
+   <div class="card"><h3 style="font-size:16px">สัดส่วนตามหมวดงาน</h3><div class="chartbox"><canvas id="c3"></canvas></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3 style="font-size:16px">น้ำหนักเหล็กตามหมวดงาน (kg)</h3><div class="chartbox"><canvas id="c4"></canvas></div></div>
+   <div class="card"><h3 style="font-size:16px">น้ำหนักเหล็กรายชั้น (kg)</h3><div class="chartbox"><canvas id="c5"></canvas></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3 style="font-size:16px">จำนวนเส้นเต็มที่ต้องสั่งซื้อ แยกตามขนาด</h3><div class="chartbox"><canvas id="c6"></canvas></div></div>
+   <div class="card"><h3 style="font-size:16px">สัดส่วนแกนหลัก / แกนรอง / ปลอก</h3><div class="chartbox"><canvas id="c7"></canvas></div></div>
+  </div>
+  <div class="card" style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn-sm btn-green" onclick="exportDash()">📊 Export Excel</button>
+   <button class="btn-sm" onclick="window.print()">📄 Export PDF</button>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 7 ===== -->
+ <section id="s7" class="page hide">
+  <div class="card">
+   <h3>ส่วนที่ 7 · ข้อมูลมาตรฐานที่นำมาคำนวณ</h3>
+   <div class="desc">ค่าทุกตัวในหน้านี้คือค่าที่เครื่องคำนวณดึงไปใช้จริง</div>
+   <div class="subtabs">
+    <button class="subtab on" onclick="refTab(0,this)">③ เหล็กตาม มอก. พร้อมรูป</button>
+    <button class="subtab" onclick="refTab(1,this)">② ตารางน้ำหนัก</button>
+    <button class="subtab" onclick="refTab(2,this)">③ เกณฑ์ ACI / มอก. และหลักการคิดต่อหน่วย</button>
+    <button class="subtab" onclick="refTab(3,this)">④ Shape Code</button>
+   </div>
+   <div id="ref0"></div><div id="ref1" class="hide"></div><div id="ref2" class="hide"></div><div id="ref3" class="hide"></div>
+  </div>
+ </section>
+
+ <!-- ===== ส่วนที่ 8 ===== -->
+ <section id="s8" class="page hide">
+  <div class="card">
+   <h3>ส่วนที่ 8 · Save และ Log-out</h3>
+   <div class="desc">ข้อมูลถูกบันทึกถาวร เข้ามาใหม่ทำงานต่อจากเดิมได้ และรายการคำนวณยังแสดงอยู่ครบ</div>
+   <div class="note" id="sessInfo"></div>
+   <div class="grid3">
+    <button class="btn" onclick="saveAll(1)">💾 บันทึกงานทั้งหมด</button>
+    <button class="btn" style="background:var(--navy)" onclick="exportProject()">📦 ส่งออกสำเนาโครงการ</button>
+    <button class="btn btn-red" onclick="askLogout()">🚪 บันทึกและออกจากระบบ</button>
+   </div>
+   <h3 style="margin-top:20px;font-size:16px">ประวัติการทำงาน (Version History)</h3>
+   <div class="tblwrap" style="margin-top:9px"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>เหตุการณ์</th><th>รายการ BBS</th></tr></thead><tbody id="histBody"></tbody></table></div>
+  </div>
+ </section>
+</main>
+</div>
+<div id="toastBox"></div><div id="modalBox"></div>
+
+<script>
+/* ===================== ฐานข้อมูลเหล็ก มอก. ===================== */
+var STEEL={
+ RB6:{d:6,w:0.222,a:28.3,t:'RB',stock:10,std:'มอก. 20-2559'},
+ RB9:{d:9,w:0.499,a:63.6,t:'RB',stock:10,std:'มอก. 20-2559'},
+ RB12:{d:12,w:0.888,a:113.1,t:'RB',stock:10,std:'มอก. 20-2559'},
+ DB10:{d:10,w:0.617,a:78.5,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB12:{d:12,w:0.888,a:113.1,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB16:{d:16,w:1.578,a:201.1,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB20:{d:20,w:2.466,a:314.2,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB25:{d:25,w:3.853,a:490.9,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB28:{d:28,w:4.834,a:615.8,t:'DB',stock:12,std:'มอก. 24-2559'},
+ DB32:{d:32,w:6.313,a:804.2,t:'DB',stock:12,std:'มอก. 24-2559'}};
+var SHAPES={
+ S00:{n:'เส้นตรง',ded:0,bends:0,f:'L = A (+ ระยะทาบ)'},
+ S11:{n:'งอปลายเดียว 90°',ded:2,bends:1,f:'L = A + ขอ − (1 จุดงอ × 2db)'},
+ S21:{n:'งอสองปลาย 90° (ตัว U)',ded:4,bends:2,f:'L = ขอ + A + ขอ − (2 จุดงอ × 2db)'},
+ S31:{n:'เหล็กยึด ตะขอ 135° สองปลาย',ded:4,bends:2,f:'L = ขอ 6db + A + ขอ 6db − (2 จุดงอ × 2db)'},
+ S51:{n:'ปลอกปิด ตะขอ 135°',ded:10,bends:5,f:'L = 2(b′+h′) + 2×6db − (5 จุดงอ × 2db)'}};
+var ROLES={main:'แกนหลัก',sec:'แกนรอง',tie:'ปลอก'};
+var CATS=[
+ {k:'footing',ico:'▣',nm:'ฐานราก',sym:'F',cover:0.075,unit:'ฐาน',basis:'ต่อ 1 ฐาน',multTxt:'จำนวนฐาน',dim:{b:'กว้าง b',L:'ยาว L',h:'หนา h'}},
+ {k:'column',ico:'▮',nm:'เสา',sym:'C',cover:0.040,unit:'m',basis:'ต่อความสูง 1 m',multTxt:'ความสูงรวม = จำนวน × h',dim:{b:'หน้าตัด b',L:'หน้าตัด D',h:'สูง h'}},
+ {k:'beam',ico:'▬',nm:'คาน',sym:'B',cover:0.040,unit:'m',basis:'ต่อความยาว 1 m',multTxt:'ความยาวรวม = จำนวน × L',dim:{b:'กว้าง b',L:'ยาว L',h:'ลึก h'}},
+ {k:'slab',ico:'▤',nm:'พื้น',sym:'S, FS',cover:0.020,unit:'m²',basis:'ต่อพื้นที่ 1 m²',multTxt:'พื้นที่รวม = จำนวน × b × L',dim:{b:'กว้าง b',L:'ยาว L',h:'หนา h'}},
+ {k:'wall',ico:'▯',nm:'ผนัง',sym:'SW',cover:0.020,unit:'m',basis:'ต่อความสูง 1 m',multTxt:'ความสูงรวม = จำนวน × h',dim:{b:'หนา b',L:'ยาว L',h:'สูง h'}},
+ {k:'stair',ico:'◺',nm:'บันได',sym:'ST',cover:0.020,unit:'m²',basis:'ต่อพื้นที่ 1 m²',multTxt:'พื้นที่รวม = จำนวน × b × L',dim:{b:'กว้าง b',L:'ยาวตามลาด L',h:'หนาท้อง h'}}];
+var MULT_LBL={footing:'ฐาน',column:'m (สูงรวม)',beam:'m (ยาวรวม)',slab:'m²',wall:'m (สูงรวม)',stair:'m²'};
+function CATOF(k){for(var i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i];return CATS[0];}
+function CATNM(k){return CATOF(k).nm;}
+
+var PL={
+ footing:{
+  botX:{r:'main',n:'ตะแกรงล่าง ทิศ X — ยาวตาม b',q:'sp',ds:'DB16',dsp:0.20},
+  topX:{r:'main',n:'ตะแกรงบน ทิศ X — ยาวตาม b',q:'sp',ds:'DB12',dsp:0.20},
+  dowel:{r:'main',n:'เหล็กเดือยเสา — h + ระยะทาบ',q:'n',ds:'DB20',dn:4},
+  botY:{r:'sec',n:'ตะแกรงล่าง ทิศ Y — ยาวตาม L',q:'sp',ds:'DB16',dsp:0.20},
+  topY:{r:'sec',n:'ตะแกรงบน ทิศ Y — ยาวตาม L',q:'sp',ds:'DB12',dsp:0.20},
+  ring:{r:'tie',n:'ปลอกรัดรอบฐาน — b × L',q:'sp',ds:'RB9',dsp:0.20}},
+ column:{
+  vert:{r:'main',n:'เหล็กยืน — h + ระยะทาบ',q:'n',ds:'DB20',dn:8},
+  vert2:{r:'sec',n:'เหล็กยืนเสริม — h + ระยะทาบ',q:'n',ds:'DB16',dn:4},
+  tie:{r:'tie',n:'ปลอกปิด — b × D',q:'sp',ds:'RB9',dsp:0.15},
+  xtie:{r:'tie',n:'ปลอกเดี่ยว (Cross tie) — ยาวตาม b',q:'sp',ds:'RB9',dsp:0.15}},
+ beam:{
+  top:{r:'main',n:'เหล็กบนตลอดช่วง — ยาวตาม L',q:'n',ds:'DB20',dn:3},
+  bot:{r:'main',n:'เหล็กล่างตลอดช่วง — ยาวตาม L',q:'n',ds:'DB20',dn:3},
+  extra:{r:'sec',n:'เหล็กเสริมบนปลายคาน 2 ข้าง — L/4',q:'n',ds:'DB16',dn:2},
+  side:{r:'sec',n:'เหล็กเสริมข้างคาน — ยาวตาม L',q:'n',ds:'DB12',dn:2},
+  stir:{r:'tie',n:'ปลอกคาน — b × h',q:'sp',ds:'RB9',dsp:0.20}},
+ slab:{
+  botX:{r:'main',n:'เหล็กล่าง ทิศ X — ยาวตาม b',q:'sp',ds:'DB12',dsp:0.20},
+  topX:{r:'main',n:'เหล็กบน ทิศ X — ยาวตาม b',q:'sp',ds:'DB12',dsp:0.20},
+  botY:{r:'sec',n:'เหล็กล่าง ทิศ Y — ยาวตาม L',q:'sp',ds:'DB12',dsp:0.20},
+  topY:{r:'sec',n:'เหล็กบน ทิศ Y — ยาวตาม L',q:'sp',ds:'DB12',dsp:0.20},
+  chair:{r:'tie',n:'เหล็กขาม้ารองเหล็กบน — สูงตาม h',q:'sp',ds:'RB9',dsp:1.00}},
+ wall:{
+  vert:{r:'main',n:'เหล็กแนวตั้ง — h + ระยะทาบ',q:'sp',ds:'DB12',dsp:0.20,dnl:2},
+  hor:{r:'sec',n:'เหล็กแนวนอน — ยาวตาม L',q:'sp',ds:'DB12',dsp:0.20,dnl:2},
+  tie:{r:'tie',n:'เหล็กยึดผนัง — ทะลุความหนา b',q:'sp',ds:'RB9',dsp:0.60}},
+ stair:{
+  main:{r:'main',n:'เหล็กหลักล่าง — ยาวตาม L',q:'sp',ds:'DB16',dsp:0.15},
+  top:{r:'main',n:'เหล็กหลักบน — ยาวตาม L',q:'sp',ds:'DB12',dsp:0.20},
+  dist:{r:'sec',n:'เหล็กกระจาย — ยาวตาม b',q:'sp',ds:'RB9',dsp:0.20},
+  nose:{r:'tie',n:'เหล็กจมูกบันได — ยาวตาม b',q:'sp',ds:'DB12',dsp:0.25}}};
+var DEFL={footing:['botX','botY','dowel'],column:['vert','tie'],beam:['top','bot','stir'],
+ slab:['botX','botY'],wall:['vert','hor'],stair:['main','dist']};
+var DEFDIM={footing:{b:1.80,L:1.80,h:0.40},column:{b:0.40,L:0.40,h:3.50},beam:{b:0.30,L:6.00,h:0.60},
+ slab:{b:4.00,L:5.00,h:0.12},wall:{b:0.20,L:4.00,h:3.00},stair:{b:1.50,L:3.80,h:0.15}};
+
+var S={user:null,project:null,cat:'footing',floor:'Floor 1',zone:'Zone 1',members:[],bbs:[],sums:[],cutPlans:[],
+ inv:[],waste:[],hist:[],raw:'',pdfName:'',loading:false,page:'s2',readonly:false,opt:{cover:false}};
+var charts={},uid=1,KEY='barcutsteel69_online';
+function $(i){return document.getElementById(i)}
+function f2(n){return (+n||0).toFixed(2)} function f3(n){return (+n||0).toFixed(3)}
+function fx(n){return String(+(+n||0).toFixed(3))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nowT(){return new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}
+function toast(m,c){var d=document.createElement('div');d.className='toast';if(c)d.style.background=c;d.textContent=m;
+ $('toastBox').appendChild(d);setTimeout(function(){d.remove()},3600);}
+function kpi(l,v,u,c){return '<div class="kpi '+(c||'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="u">'+u+'</div></div>'}
+function closeModal(){$('modalBox').innerHTML='';}
+function proj(){return S.project||{fc:280,fy:4000,fyr:2400,scrap:0.6}}
+
+/* ===================== ส่วนที่ 1 : LOGIN + LOCK ===================== */
+var USERS={admin:{n:'ผู้ดูแลระบบ',r:'Admin'},engineer:{n:'วิศวกรสนาม',r:'Engineer'},
+ foreman:{n:'หัวหน้าช่าง',r:'Foreman'},viewer:{n:'ผู้ชมข้อมูล',r:'Viewer'}};
+function doLogin(){
+ var u=$('u').value.trim().toLowerCase(),p=$('p').value.trim();
+ if(!u||!p){toast('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน','#DC2626');return;}
+ if(!USERS[u]){toast('ไม่พบผู้ใช้นี้ในระบบ','#DC2626');return;}
+ if(p!=='1234'){toast('รหัสผ่านไม่ถูกต้อง','#DC2626');return;}
+ S.user={id:u,name:USERS[u].n,role:USERS[u].r};
+ $('stepLogin').classList.add('hide');$('stepProject').classList.remove('hide');
+ $('welcomeTxt').textContent='ยินดีต้อนรับ '+S.user.name+' · สิทธิ์ '+S.user.role;
+ renderProjects();
+}
+function backLogin(){$('stepProject').classList.add('hide');$('stepLogin').classList.remove('hide');}
+function allProjects(){try{return JSON.parse(localStorage.getItem(KEY+'_prj')||'[]')}catch(e){return[]}}
+function saveProjects(a){localStorage.setItem(KEY+'_prj',JSON.stringify(a));}
+function renderProjects(){
+ var q=($('psearch').value||'').toLowerCase();
+ var list=allProjects().filter(function(p){return !q||(p.name+p.code).toLowerCase().indexOf(q)>=0});
+ if(!list.length){$('plist').innerHTML='<div style="text-align:center;padding:24px;color:var(--muted);font-size:14px"><div style="font-size:36px">📁</div>ยังไม่มีโครงการ<br>กดปุ่มด้านล่างเพื่อสร้างโครงการแรก</div>';return;}
+ $('plist').innerHTML=list.map(function(p){
+  var lk=p.lockBy&&p.lockBy!==S.user.id;
+  return '<div class="pcard" onclick="openProject(\''+esc(p.code)+'\')"><div style="display:flex;justify-content:space-between;gap:8px">'+
+  '<div><div class="code">'+esc(p.code)+'</div><h4>'+esc(p.name)+'</h4></div>'+
+  '<span class="badge '+(lk?'b-lock':'b-free')+'">'+(lk?'🔒 แก้ไขโดย '+esc(p.lockName):'✔ พร้อมแก้ไข')+'</span></div>'+
+  '<div class="meta">เจ้าของ: '+esc(p.owner)+' · ผู้รับเหมา: '+esc(p.contractor)+'<br>แก้ไขล่าสุด: '+(p.updated||'—')+' · BBS '+(p.bbsCount||0)+' รายการ</div></div>';
+ }).join('');
+}
+function newProject(){
+ if(S.user.role==='Viewer'){toast('สิทธิ์ Viewer สร้างโครงการไม่ได้','#DC2626');return;}
+ S.project=null;S.bbs=[];S.sums=[];S.members=[];S.inv=[];S.waste=[];S.cutPlans=[];S.hist=[];S.raw='';S.pdfName='';
+ S.readonly=false;S.opt={cover:false};S.cat='footing';S.floor='Floor 1';S.zone='Zone 1';
+ enterApp('s2');genCode();
+}
+function openProject(code){
+ var ps=allProjects(),p=null;for(var i=0;i<ps.length;i++)if(ps[i].code===code)p=ps[i];
+ if(!p)return;
+ var lk=p.lockBy&&p.lockBy!==S.user.id;
+ S.project=p;
+ try{var o=JSON.parse(localStorage.getItem(KEY+'_data_'+code)||'{}');
+  S.bbs=o.bbs||[];S.sums=o.sums||[];S.members=o.members||[];S.inv=o.inv||[];S.waste=o.waste||[];S.cutPlans=o.cutPlans||[];
+  S.hist=o.hist||[];S.raw=o.raw||'';S.pdfName=o.pdfName||'';S.cat=o.cat||'footing';
+  S.floor=o.floor||'Floor 1';S.zone=o.zone||'Zone 1';S.opt=o.opt||{cover:false};}catch(e){}
+ S.members.forEach(function(m){if(m.id>=uid)uid=m.id+1;(m.layers||[]).forEach(function(l){if(l.id>=uid)uid=l.id+1})});
+ S.members.forEach(function(m){migrate(m)});
+ S.readonly=lk||S.user.role==='Viewer';
+ if(!S.readonly){p.lockBy=S.user.id;p.lockName=S.user.name;p.lockTime=nowT();saveProjects(ps);}
+ enterApp(S.bbs.length?'s4':'s3');
+ if(S.bbs.length)toast('กู้คืนงานเดิมสำเร็จ — '+S.bbs.length+' รายการ BBS ยังแสดงอยู่ครบ','#16A34A');
+}
+function migrate(m){
+ if(!m.floor){m.floor=S.floor;m.zone=S.zone;}
+ if(!m.layers){
+  var old={main:m.main,n:m.n,stir:m.stir,sp:m.sp};
+  m.layers=(DEFL[m.cat]||[]).map(function(p){return mkLayer(m.cat,p)});
+  m.layers.forEach(function(ly){var d=PL[m.cat][ly.pl];
+   if(d.r==='main'&&STEEL[old.main]){ly.size=old.main;if(d.q==='n'&&old.n>0)ly.n=m.cat==='beam'?Math.max(1,Math.round(old.n/2)):old.n;}
+   if(d.r!=='main'&&STEEL[old.stir])ly.size=old.stir;
+   if(d.q==='sp'&&old.sp>0)ly.sp=old.sp;});
+ }
+ if(m.mult===undefined){m.multManual=false;m.mult=autoMult(m);}
+}
+function enterApp(page){
+ $('login').classList.add('hide');$('app').classList.remove('hide');
+ $('av').textContent=S.user.name.charAt(0);$('optCover').checked=!!S.opt.cover;
+ fillProjectForm();buildNav();buildSelectors();lockBar();renderRef();ctxChange();updateAIButtons();
+ if(S.bbs.length){fillFilters();renderInv();}
+ go(page);
+}
+function buildNav(){
+ var pg=[['s2','② ข้อมูลโครงการ'],['s3','③ ใส่ข้อมูล + AI'],['s4','④ คำนวณ BBS'],['s5','⑤ คลังเหล็ก'],
+  ['s6','⑥ Dashboard'],['s7','⑦ มาตรฐาน'],['s8','⑧ Save / Log-out']];
+ $('nav').innerHTML=pg.map(function(p){return '<button class="tab" id="tab_'+p[0]+'" onclick="go(\''+p[0]+'\')">'+p[1]+'</button>'}).join('');
+}
+function go(p){
+ S.page=p;
+ document.querySelectorAll('.page').forEach(function(x){x.classList.add('hide')});
+ $(p).classList.remove('hide');
+ document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+ if($('tab_'+p))$('tab_'+p).classList.add('active');
+ crumb();
+ if(p==='s3'){renderMembers();updateAIButtons();}
+ if(p==='s4')renderBBS();
+ if(p==='s5')renderInv();
+ if(p==='s6')renderDash();
+ if(p==='s7')renderRef();
+ if(p==='s8')renderHist();
+ window.scrollTo(0,0);
+}
+function crumb(){
+ var c=S.project?S.project.code+' › '+S.project.name:'โครงการใหม่';
+ $('crumb').innerHTML='<b>'+esc(c)+'</b> › '+S.floor+' › '+S.zone+' › '+CATNM(S.cat)+' ('+CATOF(S.cat).sym+')';
+}
+function lockBar(){
+ var b=$('lockbar');
+ if(S.readonly){b.className='lockbar lock-view';
+  b.innerHTML='🔒 <b>โหมดดูอย่างเดียว</b> — กำลังแก้ไขโดย: <b>'+esc((S.project&&S.project.lockName)||'ผู้ใช้อื่น')+'</b> ตั้งแต่ '+((S.project&&S.project.lockTime)||'—')+
+  ' (ดูได้หลาย User แต่แก้ไขได้แค่ 1 User) <button class="btn-sm" style="margin-left:auto" onclick="reqEdit()">ขอสิทธิ์แก้ไข</button>';}
+ else{b.className='lockbar lock-edit';
+  b.innerHTML='✏️ <b>คุณกำลังแก้ไขโครงการนี้</b> — '+esc(S.user.name)+' ('+S.user.role+') · ผู้ใช้อื่นเข้าดูได้แต่แก้ไขไม่ได้';}
+}
+function reqEdit(){toast('ส่งคำขอสิทธิ์แก้ไขไปยัง '+((S.project&&S.project.lockName)||'ผู้แก้ไข')+' แล้ว','#F59E0B');}
+
+/* ===================== ส่วนที่ 2 ===================== */
+function fillProjectForm(){
+ var p=S.project||{};
+ $('f_code').value=p.code||'';$('f_name').value=p.name||'';$('f_owner').value=p.owner||'';$('f_contractor').value=p.contractor||'';
+ $('f_fc').value=p.fc||280;$('f_fy').value=p.fy||4000;$('f_fyr').value=p.fyr||2400;$('f_scrap').value=p.scrap||0.60;prev();
+}
+function genCode(){var n=String(allProjects().length+1);while(n.length<3)n='0'+n;
+ $('f_code').value='PRJ-'+(new Date().getFullYear()+543)+'-'+n;prev();}
+function prev(){function g(i){return $(i).value||'—'}
+ $('pv_code').textContent=g('f_code');$('pv_name').textContent=g('f_name');
+ $('pv_owner').textContent=g('f_owner');$('pv_contractor').textContent=g('f_contractor');
+ $('pv_date').textContent=new Date().toLocaleDateString('th-TH');}
+function saveProject(){
+ if(S.readonly){toast('โหมดดูอย่างเดียว','#DC2626');return;}
+ function g(i){return $(i).value.trim()}
+ if(!g('f_code')||!g('f_name')||!g('f_owner')||!g('f_contractor')){toast('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบ','#DC2626');return;}
+ var old=S.project&&S.project.code,ps=allProjects();
+ if(ps.some(function(x){return x.code===g('f_code')&&x.code!==old})){toast('รหัสโครงการนี้มีอยู่แล้ว','#DC2626');return;}
+ var p={code:g('f_code'),name:g('f_name'),owner:g('f_owner'),contractor:g('f_contractor'),
+  fc:+g('f_fc')||280,fy:+g('f_fy')||4000,fyr:+g('f_fyr')||2400,scrap:+g('f_scrap')||0.6,
+  lockBy:S.user.id,lockName:S.user.name,lockTime:nowT(),updated:nowT(),bbsCount:S.bbs.length};
+ if(old&&old!==p.code)localStorage.removeItem(KEY+'_data_'+old);
+ ps=ps.filter(function(x){return x.code!==p.code&&x.code!==old});ps.push(p);saveProjects(ps);
+ S.project=p;S.readonly=false;lockBar();renderRef();addHist('บันทึกข้อมูลโครงการ');saveAll(0);
+ toast('บันทึกข้อมูลโครงการเรียบร้อย','#16A34A');go('s3');
+}
+
+/* ===================== ส่วนที่ 3 : เลือกหมวด / ไฟล์ / ชิ้นส่วน ===================== */
+function buildSelectors(){
+ var o='';for(var i=1;i<=5;i++)o+='<option>Base '+i+'</option>';for(var j=1;j<=50;j++)o+='<option>Floor '+j+'</option>';
+ $('selFloor').innerHTML=o;$('selFloor').value=S.floor;
+ var z='';for(var k=1;k<=10;k++)z+='<option>Zone '+k+'</option>';$('selZone').innerHTML=z;$('selZone').value=S.zone;
+}
+function ctxMembers(){return S.members.filter(function(m){return m.floor===S.floor&&m.zone===S.zone})}
+function buildCats(){
+ var cm=ctxMembers();
+ $('cats').innerHTML=CATS.map(function(c){
+  var n=cm.filter(function(m){return m.cat===c.k}).length;
+  return '<button class="cat'+(S.cat===c.k?' on':'')+'" onclick="pickCat(\''+c.k+'\')">'+(n?'<span class="cnt">'+n+'</span>':'')+
+  '<span class="ico">'+c.ico+'</span><span class="nm">'+c.nm+'</span><span class="sym">'+c.sym+'</span><span class="bs">'+c.basis+'</span></button>'}).join('');
+}
+function renderLegend(){
+ var c=CATOF(S.cat);
+ $('dimLegend').innerHTML='<b>'+c.nm+' ('+c.sym+')</b> · ความหมายขนาด: '+c.dim.b+' · '+c.dim.L+' · '+c.dim.h+
+  '<br>หลักการคิด: <b>'+c.basis+'</b> แล้วคูณ <b>'+c.multTxt+'</b> · ส่วนที่ 4 ใช้ b, L, h ชุดนี้เป็นความยาวท่อนตัดและดัดโดยตรง';
+}
+function pickCat(k){S.cat=k;buildCats();renderLegend();crumb();}
+function ctxChange(){
+ S.floor=$('selFloor').value||S.floor;S.zone=$('selZone').value||S.zone;
+ var nm=ctxMembers().length,nb=S.bbs.filter(function(b){return b.floor===S.floor&&b.zone===S.zone}).length;
+ $('ctxStat').value=(nm?'ชิ้นส่วน '+nm+' รายการ':'ยังไม่มีชิ้นส่วน')+' · '+(nb?'✔ คำนวณแล้ว '+nb+' รายการ BBS':'○ ยังไม่คำนวณ');
+ buildCats();renderLegend();crumb();renderMembers();
+}
+function setCover(v){S.opt.cover=!!v;renderMembers();}
+
+function updateAIButtons(){
+ var ok=!!S.pdfName&&!S.loading&&!S.readonly;
+ ['btnAi1','btnAi2'].forEach(function(i){if($(i))$(i).disabled=!ok;});
+ $('aiHint').innerHTML=S.loading?'⏳ กำลังอ่านไฟล์...':
+  (S.pdfName?'📎 ไฟล์แนบ: <b>'+esc(S.pdfName)+'</b> — ใช้ AI อ่านแบบได้':
+  '🔒 ยังไม่มีไฟล์แนบ — ปุ่ม AI ถูกปิดไว้ · ป้อนข้อมูลเองได้ทันทีด้วยปุ่ม "+ เพิ่มรายการ" ด้านล่าง');
+}
+function setProg(p){$('prog').style.display='block';$('progBar').style.width=p+'%';}
+function fileMsg(cls,msg){var i=$('fileInfo');i.classList.remove('hide');i.className=cls;i.innerHTML=msg;}
+function loadFile(inp){
+ var f=inp.files[0];inp.value='';if(!f)return;
+ if(S.readonly){toast('โหมดดูอย่างเดียว','#DC2626');return;}
+ S.pdfName='';S.raw='';S.loading=true;updateAIButtons();setProg(8);
+ fileMsg('note','⏳ กำลังอ่านไฟล์ <b>'+esc(f.name)+'</b> ...');
+ function done(txt,msg,warn){S.pdfName=f.name;S.raw=txt||'';S.loading=false;
+  setProg(100);setTimeout(function(){$('prog').style.display='none'},500);
+  fileMsg(warn?'warn':'okbox','📄 '+msg+(warn?'<br>⚠ '+warn:' — กดปุ่ม AI เพื่ออ่านแบบได้เลย'));
+  updateAIButtons();toast('แนบไฟล์สำเร็จ','#16A34A');}
+ function fail(msg){S.loading=false;S.pdfName='';$('prog').style.display='none';fileMsg('warn','⚠ '+msg);updateAIButtons();}
+ if(f.type==='application/pdf'){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  f.arrayBuffer().then(function(buf){return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise}).then(function(pdf){
+   var n=pdf.numPages,txt='',chain=Promise.resolve();
+   for(let i=1;i<=n;i++){
+    chain=chain.then(function(){return pdf.getPage(i)}).then(function(page){
+     if(i===1){var vp=page.getViewport({scale:1.3}),cv=$('pdfCanvas');cv.width=vp.width;cv.height=vp.height;
+      cv.classList.remove('hide');page.render({canvasContext:cv.getContext('2d'),viewport:vp});}
+     return page.getTextContent();
+    }).then(function(tc){txt+=tc.items.map(function(x){return x.str}).join(' ')+'\n';setProg(8+i/n*90);});
+   }
+   return chain.then(function(){var ch=txt.replace(/\s/g,'').length;
+    done(txt,'อ่าน PDF <b>'+esc(f.name)+'</b> ('+n+' หน้า) ได้ข้อความ '+ch.toLocaleString()+' อักขระ',
+     ch<40?'ไม่พบชั้นข้อความ (ไฟล์สแกน) — AI จะใส่ค่ามาตรฐานให้ กรุณาตรวจแก้ หรือบันทึกเป็น JPG แล้วอัปโหลดใหม่เพื่อใช้ OCR':'');});
+  }).catch(function(){fail('เปิดไฟล์ PDF ไม่สำเร็จ ไฟล์อาจเสียหายหรือมีรหัสผ่าน');});
+ }else{
+  var img=new Image();img.onload=function(){var cv=$('pdfCanvas'),k=Math.min(1,1400/img.width);
+   cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.classList.remove('hide');};
+  img.src=URL.createObjectURL(f);
+  if(!window.Tesseract){fail('โหลดเครื่อง OCR ไม่สำเร็จ (ต้องเชื่อมต่ออินเทอร์เน็ต)');return;}
+  Tesseract.recognize(f,'eng',{logger:function(m){if(m.status==='recognizing text')setProg(10+m.progress*88);}})
+  .then(function(r){var t=r.data.text||'';done(t,'OCR รูป <b>'+esc(f.name)+'</b> สำเร็จ · ความมั่นใจ '+Math.round(r.data.confidence)+'%',
+    t.replace(/\s/g,'').length<20?'อ่านตัวอักษรได้น้อย ลองใช้ภาพที่คมชัดขึ้น':'');})
+  .catch(function(){fail('OCR ไม่สำเร็จ ลองใช้ภาพที่คมชัดขึ้น');});
+ }
+}
+
+function markPattern(cat){
+ return {footing:/\bF\s*-?\s*(\d{1,2}[A-Z]?)\b/g,column:/\bC\s*-?\s*(\d{1,2}[A-Z]?)\b/g,beam:/\bB\s*-?\s*(\d{1,2}[A-Z]?)\b/g,
+  slab:/\b(FS|S)\s*-?\s*(\d{1,2}[A-Z]?)\b/g,wall:/\bSW\s*-?\s*(\d{1,2}[A-Z]?)\b/g,stair:/\bST\s*-?\s*(\d{1,2}[A-Z]?)\b/g}[cat];
+}
+function scanSpec(txt){
+ var r={mainSize:null,mainQty:0,stirSize:null,sp:0,dims:[]},m,best=0;
+ var re1=/(\d{1,2})\s*[-xX×]\s*(DB|RB)\s*(\d{1,2})/gi;
+ while((m=re1.exec(txt))!==null){var q=+m[1],sz=(m[2]+m[3]).toUpperCase();if(STEEL[sz]&&q>best&&q<=40){best=q;r.mainQty=q;r.mainSize=sz;}}
+ var re2=/(DB|RB)\s*(\d{1,2})\s*@\s*(\d{2,3}(?:\.\d+)?)/gi;
+ while((m=re2.exec(txt))!==null){var s2=(m[1]+m[2]).toUpperCase(),v=+m[3];if(STEEL[s2]){r.stirSize=s2;r.sp=v>5?v/1000:v;}}
+ var re3=/(\d\.\d{2})\s*[xX×]\s*(\d\.\d{2})/g;
+ while((m=re3.exec(txt))!==null)r.dims.push([+m[1],+m[2]]);
+ return r;
+}
+function applySpec(m,sp){
+ var tieCat=(m.cat==='column'||m.cat==='beam');
+ m.layers.forEach(function(ly){var d=PL[m.cat][ly.pl];
+  if(d.r==='main'&&d.q==='n'&&sp.mainSize){ly.size=sp.mainSize;
+   if(sp.mainQty)ly.n=m.cat==='beam'?Math.max(1,ly.pl==='top'?Math.ceil(sp.mainQty/2):Math.floor(sp.mainQty/2)):sp.mainQty;}
+  if(sp.stirSize){
+   if(tieCat&&d.r==='tie'){ly.size=sp.stirSize;if(sp.sp)ly.sp=sp.sp;}
+   if(!tieCat&&d.q==='sp'&&d.r!=='tie'){ly.size=sp.stirSize;if(sp.sp)ly.sp=sp.sp;}}
+ });
+}
+function aiRead(all){
+ if(S.readonly){toast('โหมดดูอย่างเดียว','#DC2626');return;}
+ if(!S.pdfName||S.loading){toast('กรุณาอัปโหลดไฟล์แบบก่อนใช้ AI อ่านแบบ','#B45309');return;}
+ var cats=all?CATS.map(function(c){return c.k}):[S.cat],txt=S.raw||'',spec=scanSpec(txt),out=[],found=0;
+ cats.forEach(function(cat){
+  var re=markPattern(cat),cnt={},m,sym=CATOF(cat).sym.split(',')[0].trim();
+  if(txt){re.lastIndex=0;while((m=re.exec(txt))!==null){
+   var mk=cat==='slab'?(m[1]+m[2]).toUpperCase():sym+m[1].toUpperCase();cnt[mk]=(cnt[mk]||0)+1;}}
+  var keys=Object.keys(cnt);
+  if(keys.length){
+   found+=keys.length;
+   keys.slice(0,12).forEach(function(k,i){
+    var dim=spec.dims[i]||spec.dims[0]||null,dd=JSON.parse(JSON.stringify(DEFDIM[cat]));
+    if(dim){if(cat==='beam'){dd.b=dim[0];dd.h=dim[1];}else{dd.b=dim[0];dd.L=dim[1];}}
+    var mm=newMember(cat,k,(dim?92:80)-(spec.mainSize?0:6),dd);mm.qty=cnt[k];mm.mult=autoMult(mm);applySpec(mm,spec);out.push(mm);
+   });
+  }else{var mm=newMember(cat,sym+'1',55);applySpec(mm,spec);out.push(mm);}
+ });
+ S.members=S.members.filter(function(x){var inC=x.floor===S.floor&&x.zone===S.zone;return !(inC&&(all||x.cat===S.cat))}).concat(out);
+ ctxChange();
+ if(found)toast('AI ถอดแบบสำเร็จ พบสัญลักษณ์ '+found+' แบบ — ตรวจ b, L, h และเหล็กเสริมก่อนคำนวณ','#16A34A');
+ else toast('ไม่พบสัญลักษณ์ในไฟล์ · ใส่ค่ามาตรฐานให้ (55%) กรุณาแก้ไขตามแบบ','#F59E0B');
+}
+
+/* โมเดลชิ้นส่วน */
+function mkLayer(cat,pl){var d=PL[cat][pl];return {id:uid++,pl:pl,size:d.ds,n:d.dn||0,sp:d.dsp||0.20,nl:d.dnl||1};}
+function refOf(m){var b=+m.b||0,L=+m.L||0,h=+m.h||0;return {footing:1,column:h,beam:L,slab:b*L,wall:h,stair:b*L}[m.cat]||0;}
+function refTxt(m){var b=+m.b||0,L=+m.L||0,h=+m.h||0;
+ return {footing:'1 ฐาน',column:'1 ต้น สูง '+f2(h)+' m',beam:'1 ตัว ยาว '+f2(L)+' m',slab:'1 แผ่น '+f2(b*L)+' m²',
+  wall:'1 ผืน สูง '+f2(h)+' m (ยาว '+f2(L)+' m)',stair:'1 ช่วง '+f2(b*L)+' m²'}[m.cat];}
+function autoMult(m){return +((+m.qty||0)*refOf(m)).toFixed(3);}
+function newMember(cat,mark,conf,dims){
+ var d=dims||DEFDIM[cat];
+ var m={id:uid++,cat:cat,mark:mark,qty:1,b:d.b,L:d.L,h:d.h,mult:0,multManual:false,conf:conf,sel:true,open:false,
+  floor:S.floor,zone:S.zone,layers:DEFL[cat].map(function(p){return mkLayer(cat,p)})};
+ m.mult=autoMult(m);return m;
+}
+function findM(id){for(var i=0;i<S.members.length;i++)if(S.members[i].id===id)return S.members[i];return null;}
+function addMember(){
+ if(S.readonly){toast('โหมดดูอย่างเดียว','#DC2626');return;}
+ var sym=CATOF(S.cat).sym.split(',')[0].trim(),n=ctxMembers().filter(function(x){return x.cat===S.cat}).length+1;
+ var m=newMember(S.cat,sym+n,100);m.open=true;S.members.push(m);ctxChange();
+}
+function delMember(id){if(S.readonly)return;S.members=S.members.filter(function(x){return x.id!==id});ctxChange();}
+function updM(id,k,v){var m=findM(id);if(!m||S.readonly)return;
+ m[k]=k==='mark'?v.trim():Math.max(0,+v||0);
+ if(['qty','b','L','h'].indexOf(k)>=0&&!m.multManual)m.mult=autoMult(m);
+ m.conf=100;renderMembers();}
+function updMult(id,v){var m=findM(id);if(!m)return;m.mult=Math.max(0,+v||0);m.multManual=true;m.conf=100;renderMembers();}
+function resetMult(id){var m=findM(id);if(!m)return;m.multManual=false;m.mult=autoMult(m);renderMembers();}
+function togM(id){var m=findM(id);if(m)m.sel=!m.sel;renderMembers();}
+function togOpen(id){var m=findM(id);if(m)m.open=!m.open;renderMembers();}
+function openAll(){var cm=ctxMembers(),o=!cm.every(function(m){return m.open});cm.forEach(function(m){m.open=o});renderMembers();}
+function selAll(v){ctxMembers().forEach(function(m){m.sel=!!v});renderMembers();}
+function selHigh(){ctxMembers().forEach(function(m){m.sel=m.conf>=85});renderMembers();}
+function addLayer(id,role){var m=findM(id);if(!m||S.readonly)return;
+ var keys=Object.keys(PL[m.cat]).filter(function(k){return PL[m.cat][k].r===role});
+ if(!keys.length){toast('หมวดนี้ไม่มีเหล็กประเภท'+ROLES[role],'#B45309');return;}
+ m.layers.push(mkLayer(m.cat,keys[0]));m.conf=100;renderMembers();}
+function delLayer(id,lid){var m=findM(id);if(!m||S.readonly)return;m.layers=m.layers.filter(function(l){return l.id!==lid});renderMembers();}
+function updL(id,lid,k,v){var m=findM(id);if(!m||S.readonly)return;
+ m.layers.forEach(function(ly){if(ly.id!==lid)return;
+  if(k==='pl'||k==='size')ly[k]=v;else ly[k]=Math.max(0,+v||0);
+  if(k==='pl'){var d=PL[m.cat][v];if(d.q==='n'&&!(ly.n>0))ly.n=d.dn||2;if(d.q==='sp'&&!(ly.sp>0))ly.sp=d.dsp||0.20;}});
+ m.conf=100;renderMembers();}
+
+/* ===================== เครื่องคำนวณ ===================== */
+function MPa(k){return k/10.197}
+function devLen(sz){var st=STEEL[sz],p=proj(),fc=MPa(p.fc||280),fy=MPa(st.t==='DB'?(p.fy||4000):(p.fyr||2400));
+ return Math.max(fy/(1.1*Math.sqrt(fc)*2.5)*st.d/1000,0.30);}
+function lapLen(sz){return Math.max(1.3*devLen(sz),0.30);}
+function hookLen(sz,kind){var db=STEEL[sz].d/1000;return kind==='tie'?Math.max(6*db,0.075):Math.max(12*db,0.15);}
+function roundUp5(x){return Math.ceil(x*200-1e-6)/200;}
+function seg(len,note,v){return {len:+(+len).toFixed(3),note:note||'',v:!!v}}
+function cov(cat){return S.opt&&S.opt.cover?CATOF(cat).cover:0}
+function gradeOf(sz){if(STEEL[sz].t==='RB')return 'SR24';var fy=proj().fy||4000;return fy>=5000?'SD50':(fy>=4000?'SD40':'SD30');}
+function segStr(r){var s=r.segs||[];if(!s.length)return f2(r.cutLen);return s.map(function(x){return f2(x.len)}).join(' + ')+(r.ded?' − '+f3(r.ded):'');}
+
+/* 
+ * แก้ไขตามคำขอ: 
+ * - เฉพาะในหมวดงานฐานราก (Footing) ให้ใช้ขนาด b, L, h ตามที่ระบุไว้ในส่วนที่ 3 มากำหนดระยะงอ 90 องศา (แทนที่จะใช้ 12db มาตรฐาน)
+ * - หมวดงานอื่นๆ ใช้ตามมาตรฐาน
+ */
+function geo(m,ly){
+ var def=PL[m.cat]&&PL[m.cat][ly.pl];if(!def||!STEEL[ly.size])return null;
+ var c=cov(m.cat),b=+m.b||0,L=+m.L||0,h=+m.h||0,sz=ly.size,db=STEEL[sz].d/1000;
+ var lp=lapLen(sz),sp=+ly.sp>0?+ly.sp:0.20,n=Math.max(0,Math.round(+ly.n||0)),nl=Math.max(1,Math.round(+ly.nl||1));
+ function cnt(span){return span>0?Math.floor(span/sp+1e-9)+1:0}
+ function D(nm,v){return seg(v-2*c,nm+' = '+f2(v)+(c?' − 2×'+f3(c):'')+' ตามแบบ')}
+ function HK(len,t){return seg(len,t,1)}
+ function TIE(n1,v1,n2,v2){return [D(n1,v1),D(n2,v2),seg(v1-2*c,''),seg(v2-2*c,''),HK(hookLen(sz,'tie'),'ขอ 135°'),HK(hookLen(sz,'tie'),'ขอ 135°')]}
+
+ var p=ly.pl,k=m.cat,shape='S00',segs=[],per=0,K='ขอ 12db';
+
+ /* เงื่อนไขระยะงอ 90° สำหรับฐานราก vs มาตรฐานหมวดอื่น */
+ var hkFootingB = b;     /* ใช้ b ของฐานรากสำหรับขอทิศ X ตามขนาดที่ระบุ */
+ var hkFootingL = L;     /* ใช้ L ของฐานรากสำหรับขอทิศ Y ตามขนาดที่ระบุ */
+ var hkFootingH = h;     /* ใช้ h ของฐานรากสำหรับเดือยตามขนาดที่ระบุ */
+ var hkStd = hookLen(sz,'main');
+
+ if(k==='footing'){
+  if(p==='botX'||p==='topX'){
+   shape='S21';
+   segs=[HK(hkFootingB,'ขอตาม b ('+f2(b)+')'), D('b',b), HK(hkFootingB,'ขอตาม b ('+f2(b)+')')];
+   per=cnt(L-2*c);
+  }else if(p==='botY'||p==='topY'){
+   shape='S21';
+   segs=[HK(hkFootingL,'ขอตาม L ('+f2(L)+')'), D('L',L), HK(hkFootingL,'ขอตาม L ('+f2(L)+')')];
+   per=cnt(b-2*c);
+  }else if(p==='dowel'){
+   shape='S11';
+   segs=[seg(hkFootingH,'ขอ/ดิ่งตาม h ('+f2(h)+')'), seg(lp,'ทาบ '+f2(lp)), HK(hookLen(sz,'main'),K)];
+   per=n;
+  }else{
+   shape='S51';segs=TIE('b',b,'L',L);per=cnt(h-2*c);
+  }
+ }else if(k==='column'){
+  if(p==='vert'||p==='vert2'){shape='S00';segs=[seg(h,'h = '+f2(h)),seg(lp,'ทาบ '+f2(lp))];per=n;}
+  else if(p==='tie'){shape='S51';segs=TIE('b',b,'D',L);per=cnt(h);}
+  else{shape='S31';segs=[HK(hookLen(sz,'tie'),'ขอ 135°'),D('b',b),HK(hookLen(sz,'tie'),'ขอ 135°')];per=cnt(h);}
+ }else if(k==='beam'){
+  if(p==='top'||p==='bot'){shape='S21';segs=[HK(hkStd,K),D('L',L),HK(hkStd,K)];per=n;}
+  else if(p==='extra'){shape='S11';segs=[seg(L/4,'L/4 = '+f2(L/4)),HK(hkStd,K)];per=n*2;}
+  else if(p==='side'){shape='S00';segs=[D('L',L)];per=n;}
+  else{shape='S51';segs=TIE('b',b,'h',h);per=cnt(L);}
+ }else if(k==='slab'){
+  if(p==='botX'||p==='topX'){shape='S21';segs=[HK(hkStd,K),D('b',b),HK(hkStd,K)];per=cnt(L-2*c);}
+  else if(p==='botY'||p==='topY'){shape='S21';segs=[HK(hkStd,K),D('L',L),HK(hkStd,K)];per=cnt(b-2*c);}
+  else{var leg=Math.max(h-2*c-2*db,0.05);shape='S21';segs=[HK(leg,'ขาสูงตาม h'),seg(0.20,'บ่า 0.20'),HK(leg,'ขาสูงตาม h')];per=cnt(b)*cnt(L);}
+ }else if(k==='wall'){
+  if(p==='vert'){shape='S00';segs=[seg(h,'h = '+f2(h)),seg(lp,'ทาบ '+f2(lp))];per=cnt(L-2*c);}
+  else if(p==='hor'){shape='S00';segs=[D('L',L)];per=cnt(h);}
+  else{shape='S31';segs=[HK(hookLen(sz,'tie'),'ขอ 135°'),D('b',b),HK(hookLen(sz,'tie'),'ขอ 135°')];per=cnt(L)*cnt(h);}
+ }else{
+  if(p==='main'||p==='top'){shape='S21';segs=[HK(hkStd,K),D('L',L),HK(hkStd,K)];per=cnt(b-2*c);}
+  else if(p==='dist'){shape='S00';segs=[D('b',b)];per=cnt(L-2*c);}
+  else{shape='S00';segs=[D('b',b)];per=cnt(L);}
+ }
+ per*=nl;
+ var sum=0;segs.forEach(function(s){sum+=s.len});
+ /* ระยะหักรวม = จำนวนจุดงอจริง × 2 × db */
+ var bendCount=SHAPES[shape].bends||0;
+ var ded=bendCount*2*db,cut=roundUp5(sum-ded);
+ var valid=segs.every(function(s){return s.len>0})&&per>0&&cut>0;
+ var desc=def.n.split(' — ')[0]+' '+sz+(def.q==='n'?' '+n+' เส้น':' @'+f2(sp))+(nl>1?' × '+nl+' ชั้น':'');
+ return {shape:shape,segs:segs,per:per,cut:cut,sum:+sum.toFixed(3),ded:+ded.toFixed(3),valid:valid,desc:desc,role:def.r};
+}
+function calcMember(m){
+ var ref=refOf(m),mult=+m.mult||0,factor=ref>0?mult/ref:0,rows=[],wRef=0,wTot=0,rc={main:0,sec:0,tie:0};
+ (m.layers||[]).forEach(function(ly){
+  var g=geo(m,ly);if(!g||!g.valid)return;
+  rc[g.role]++;
+  var wPer=+(g.cut*STEEL[ly.size].w).toFixed(3),qty=Math.ceil(g.per*factor-1e-6);
+  wRef+=wPer*g.per;wTot+=wPer*qty;
+  rows.push({ly:ly,g:g,part:{main:'M',sec:'S',tie:'T'}[g.role]+rc[g.role],wPer:wPer,qty:qty});
+ });
+ return {ref:ref,mult:mult,factor:factor,rows:rows,wRef:wRef,perUnit:ref>0?wRef/ref:0,wTot:wTot};
+}
+
+/* --- ตารางส่วนที่ 3 --- */
+function renderMembers(){
+ var dis=S.readonly?' disabled':'',sizes=Object.keys(STEEL),h='',tot=0,ord={};
+ CATS.forEach(function(c,i){ord[c.k]=i});
+ var list=ctxMembers().sort(function(a,b){return ord[a.cat]-ord[b.cat]});
+ list.forEach(function(m){
+  var c=CATOF(m.cat),r=calcMember(m),cc=m.conf>=90?'c-hi':(m.conf>=70?'c-md':'c-lo'),rc={main:0,sec:0,tie:0};
+  (m.layers||[]).forEach(function(ly){var d=PL[m.cat][ly.pl];if(d)rc[d.r]++});
+  if(m.sel)tot+=r.wTot;
+  function num(k,w,st,tt){return '<input type="number" min="0" step="'+st+'" value="'+(+m[k]||0)+'" title="'+tt+'" style="width:'+w+'px;padding:5px"'+dis+' onchange="updM('+m.id+',\''+k+'\',this.value)">'}
+  h+='<tr'+(m.open?' style="background:#FFF7ED"':'')+'>'+
+   '<td><input type="checkbox" style="width:18px;height:18px"'+(m.sel?' checked':'')+dis+' onchange="togM('+m.id+')"></td>'+
+   '<td><b>'+c.nm+'</b><div class="unit">'+c.sym+'</div></td>'+
+   '<td><input value="'+esc(m.mark)+'" style="width:72px;padding:5px"'+dis+' onchange="updM('+m.id+',\'mark\',this.value)"></td>'+
+   '<td>'+num('qty',58,'1','จำนวนชิ้นส่วน')+'<div class="unit">ชิ้น</div></td>'+
+   '<td>'+num('b',72,'0.01',c.dim.b)+'<div class="unit">'+c.dim.b+'</div></td>'+
+   '<td>'+num('L',72,'0.01',c.dim.L)+'<div class="unit">'+c.dim.L+'</div></td>'+
+   '<td>'+num('h',72,'0.01',c.dim.h)+'<div class="unit">'+c.dim.h+'</div></td>'+
+   '<td><span class="rtag r-basis">'+c.basis+'</span></td>'+
+   '<td><div style="display:flex;gap:4px;align-items:center"><input type="number" min="0" step="0.01" value="'+fx(m.mult)+'" style="width:86px;padding:5px'+(m.multManual?';border-color:var(--orange)':'')+'"'+dis+' onchange="updMult('+m.id+',this.value)">'+
+    (m.multManual?'<button class="btn-xs btn-grey" title="กลับไปใช้ค่าอัตโนมัติ"'+dis+' onclick="resetMult('+m.id+')">↺</button>':'')+
+    '</div><div class="unit">'+MULT_LBL[m.cat]+(m.multManual?' · ระบุเอง':' · อัตโนมัติ')+'</div></td>'+
+   '<td><button class="btn-xs" onclick="togOpen('+m.id+')">'+(m.open?'▲':'▼')+' เหล็กเสริม '+(m.layers||[]).length+'</button>'+
+    '<div class="unit">หลัก '+rc.main+' · รอง '+rc.sec+' · ปลอก '+rc.tie+'</div></td>'+
+   '<td><b>'+f2(r.perUnit)+'</b><div class="unit">kg/'+c.unit+'</div></td>'+
+   '<td><b style="color:var(--orange)">'+f2(r.wTot)+'</b><div class="unit">kg</div></td>'+
+   '<td><span class="conf '+cc+'">'+m.conf+'%</span></td>'+
+   '<td><button class="btn-xs btn-red"'+dis+' onclick="delMember('+m.id+')">ลบ</button></td></tr>';
+  if(m.open)h+=layerRow(m,r,dis,sizes);
+ });
+ $('memBody').innerHTML=h||'<tr><td colspan="14" style="text-align:center;padding:26px;color:var(--muted)">ยังไม่มีข้อมูลใน '+S.floor+' / '+S.zone+
+  ' — เลือกหมวดงานแล้วกด "+ เพิ่มรายการ" เพื่อป้อนค่าเอง หรืออัปโหลดไฟล์แบบแล้วให้ AI อ่าน</td></tr>';
+ $('selCount').textContent=list.filter(function(m){return m.sel}).length;
+ $('totCount').textContent=list.length;$('selW').textContent=f2(tot);
+}
+function layerRow(m,r,dis,sizes){
+ var byId={};r.rows.forEach(function(x){byId[x.ly.id]=x});
+ function on(lid,k){return ' onchange="updL('+m.id+','+lid+',\''+k+'\',this.value)"'}
+ var rows=(m.layers||[]).map(function(ly){
+  var d=PL[m.cat][ly.pl]||{r:'main',q:'n'},x=byId[ly.id],g=x?x.g:geo(m,ly);
+  var opts=Object.keys(PL[m.cat]).filter(function(k){return PL[m.cat][k].r===d.r}).map(function(k){
+   return '<option value="'+k+'"'+(k===ly.pl?' selected':'')+'>'+PL[m.cat][k].n+'</option>'}).join('');
+  var szo=sizes.map(function(s){return '<option'+(s===ly.size?' selected':'')+'>'+s+'</option>'}).join('');
+  return '<tr><td><span class="rtag r-'+d.r+'">'+ROLES[d.r]+'</span></td>'+
+   '<td><select style="width:260px"'+dis+on(ly.id,'pl')+'>'+opts+'</select></td>'+
+   '<td><select style="width:84px"'+dis+on(ly.id,'size')+'>'+szo+'</select></td>'+
+   '<td><input type="number" min="0" step="1" value="'+(ly.n||0)+'" style="width:60px"'+(d.q==='n'?dis:' disabled')+on(ly.id,'n')+'></td>'+
+   '<td><input type="number" min="0" step="0.01" value="'+(ly.sp||0)+'" style="width:70px"'+(d.q==='sp'?dis:' disabled')+on(ly.id,'sp')+'></td>'+
+   '<td><input type="number" min="1" step="1" value="'+(ly.nl||1)+'" style="width:54px"'+dis+on(ly.id,'nl')+'></td>'+
+   '<td>'+(g?g.shape:'-')+'</td>'+
+   '<td class="segtxt" style="white-space:normal;min-width:170px">'+(g&&g.valid?segStr({segs:g.segs,ded:g.ded})+' = <b>'+f2(g.cut)+'</b>':'<span style="color:var(--red)">ขนาด / จำนวนไม่ถูกต้อง</span>')+'</td>'+
+   '<td>'+(g?g.per:0)+'</td><td><b>'+(x?x.qty:0)+'</b></td>'+
+   '<td><b>'+(x?f2(x.wPer*x.qty):'0.00')+'</b></td>'+
+   '<td><button class="btn-xs btn-red"'+dis+' onclick="delLayer('+m.id+','+ly.id+')">✕</button></td></tr>';
+ }).join('');
+ return '<tr class="lyrow"><td colspan="14">'+
+  '<div style="font-weight:600;color:var(--navy);margin-bottom:7px">เหล็กเสริมของ '+esc(m.mark)+' — ขนาดอ้างอิง b '+f2(m.b)+' × L '+f2(m.L)+' × h '+f2(m.h)+' m'+
+  ' · 1 หน่วยอ้างอิง = '+refTxt(m)+' · นน./หน่วยอ้างอิง '+f2(r.wRef)+' kg · ตัวคูณ '+fx(r.factor)+' เท่า'+(m.cat==='footing'?' · (ฐานรากใช้ b, L, h กำหนดระยะงอ 90°)':'')+ '</div>'+
+  '<div class="tblwrap"><table class="lytbl"><thead><tr><th>ประเภท</th><th>รูปแบบ / ตำแหน่ง</th><th>ขนาด</th><th>จำนวนเส้น</th><th>ระยะเรียง @ (m)</th><th>× ชั้น</th><th>Shape</th>'+
+  '<th>ท่อนตามแบบ → ยาวตัด (m)</th><th>เส้น/หน่วยอ้างอิง</th><th>จำนวนรวม</th><th>นน.รวม (kg)</th><th></th></tr></thead><tbody>'+
+  (rows||'<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:14px">ยังไม่มีเหล็กเสริม — กดปุ่มด้านล่างเพื่อเพิ่ม</td></tr>')+'</tbody></table></div>'+
+  '<div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">'+
+  '<button class="btn-xs" style="background:#1E40AF"'+dis+' onclick="addLayer('+m.id+',\'main\')">+ เหล็กเสริมแกนหลัก</button>'+
+  '<button class="btn-xs" style="background:#5B21B6"'+dis+' onclick="addLayer('+m.id+',\'sec\')">+ เหล็กเสริมแกนรอง</button>'+
+  '<button class="btn-xs" style="background:#C2410C"'+dis+' onclick="addLayer('+m.id+',\'tie\')">+ เหล็กปลอก</button></div></td></tr>';
+}
+
+/* ===================== ส่วนที่ 4 : คำนวณ ===================== */
+function calculate(){
+ if(S.readonly){toast('โหมดดูอย่างเดียว คำนวณไม่ได้','#DC2626');return;}
+ if(!S.project){toast('กรุณาบันทึกข้อมูลโครงการก่อน','#DC2626');go('s2');return;}
+ var sel=ctxMembers().filter(function(m){return m.sel});
+ if(!sel.length){toast('กรุณาเลือกอย่างน้อย 1 รายการ','#DC2626');return;}
+ for(var i=0;i<sel.length;i++){var m=sel[i];
+  if(!(+m.b>0&&+m.L>0&&+m.h>0)){toast('ค่า b, L, h ของ '+m.mark+' ต้องมากกว่า 0','#DC2626');return;}
+  if(!(+m.mult>0)){toast('ตัวคูณของ '+m.mark+' ต้องมากกว่า 0','#DC2626');return;}
+  if(!calcMember(m).rows.length){toast(m.mark+' ยังไม่มีเหล็กเสริมที่ถูกต้อง','#DC2626');return;}}
+ var low=sel.filter(function(p){return p.conf<70}).length;
+ if(low&&!confirm('มี '+low+' รายการที่ความเชื่อมั่นต่ำกว่า 70%\nต้องการคำนวณต่อหรือไม่?'))return;
+
+ var cats={};sel.forEach(function(p){cats[p.cat]=1});
+ function inCtx(x){return cats[x.cat]&&x.floor===S.floor&&x.zone===S.zone}
+ function out(x){return !inCtx(x)}
+ var back=[];S.cutPlans.filter(inCtx).forEach(function(p){p.bars.forEach(function(b){if(b.src==='stock'&&b.orig)back.push(b.orig)})});
+ S.cutPlans=S.cutPlans.filter(out);S.inv=S.inv.filter(out);S.waste=S.waste.filter(out);S.bbs=S.bbs.filter(out);S.sums=S.sums.filter(out);
+ back.forEach(function(o){if(out(o)&&!S.inv.some(function(x){return x.id===o.id}))S.inv.push(o)});
+
+ var rows=[];
+ sel.forEach(function(m){
+  var r=calcMember(m),c=CATOF(m.cat),dims={b:+m.b,L:+m.L,h:+m.h};
+  S.sums.push({mark:m.mark,cat:m.cat,floor:S.floor,zone:S.zone,dims:dims,qty:+m.qty,basis:c.basis,unit:c.unit,
+   ref:r.ref,perUnit:r.perUnit,mult:r.mult,multLbl:MULT_LBL[m.cat],wTot:+r.wTot.toFixed(2)});
+  r.rows.forEach(function(x){var st=STEEL[x.ly.size];
+   rows.push({mark:m.mark,part:x.part,role:x.g.role,desc:x.g.desc,size:x.ly.size,type:st.t,grade:gradeOf(x.ly.size),
+    shape:x.g.shape,segs:x.g.segs,sumSeg:x.g.sum,ded:x.g.ded,cutLen:x.g.cut,per:x.g.per,factor:r.factor,qty:x.qty,
+    wPer:x.wPer,wTot:+(x.wPer*x.qty).toFixed(2),cat:m.cat,floor:S.floor,zone:S.zone,dims:dims,cv:!!S.opt.cover,
+    unit:c.unit,src:'new',stockQty:0});});
+ });
+
+ var groups={},usedStock=0,scrap=proj().scrap||0.6;
+ rows.forEach(function(r){var k=r.cat+'|'+r.size;(groups[k]=groups[k]||[]).push(r)});
+ Object.keys(groups).forEach(function(k){
+  var cat=k.split('|')[0],sz=k.split('|')[1],st=STEEL[sz],pieces=[],plan=[];
+  groups[k].forEach(function(r){
+   for(var i=0;i<r.qty;i++){var len=r.cutLen,g=0;
+    while(len>st.stock+1e-9&&g<20){pieces.push({len:st.stock,lbl:r.mark+'-'+r.part+'*',ref:r});len=roundUp5(len-st.stock+lapLen(sz));r.splice=1;g++;}
+    pieces.push({len:len,lbl:r.mark+'-'+r.part,ref:r});}
+  });
+  pieces.sort(function(a,b){return b.len-a.len});
+  S.inv.filter(function(o){return o.size===sz}).sort(function(a,b){return a.len-b.len}).forEach(function(o){
+   var bar={src:'stock',id:o.id,total:o.len,pieces:[],rem:o.len,orig:JSON.parse(JSON.stringify(o))};
+   for(var i=0;i<pieces.length;){if(pieces[i].len<=bar.rem+1e-9){bar.pieces.push({len:pieces[i].len,lbl:pieces[i].lbl});
+     bar.rem-=pieces[i].len;pieces[i].ref.stockQty++;pieces.splice(i,1);usedStock++;}else i++;}
+   if(bar.pieces.length){plan.push(bar);o.used=true;}
+  });
+  S.inv=S.inv.filter(function(o){return !o.used});
+  var guard=0;
+  while(pieces.length&&guard<100000){guard++;
+   var nb={src:'new',total:st.stock,pieces:[],rem:st.stock};
+   for(var j=0;j<pieces.length;){if(pieces[j].len<=nb.rem+1e-9){nb.pieces.push({len:pieces[j].len,lbl:pieces[j].lbl});nb.rem-=pieces[j].len;pieces.splice(j,1);}else j++;}
+   if(!nb.pieces.length)break;plan.push(nb);
+  }
+  plan.forEach(function(b){b.rem=+b.rem.toFixed(3);
+   if(b.rem>=scrap)S.inv.push({id:'OC-'+sz+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),size:sz,len:b.rem,cat:cat,floor:S.floor,zone:S.zone,date:nowT()});
+   else if(b.rem>0.001)S.waste.push({size:sz,len:b.rem,cat:cat,floor:S.floor,zone:S.zone,date:nowT()});});
+  S.cutPlans.push({size:sz,cat:cat,floor:S.floor,zone:S.zone,bars:plan});
+ });
+ rows.forEach(function(r){
+  r.src=r.stockQty>=r.qty?'stock':(r.stockQty>0?'mix':'new');
+  if(r.splice)r.desc+=' · ยาวเกิน '+STEEL[r.size].stock+' m ต่อทาบ '+f2(lapLen(r.size))+' m';});
+
+ S.bbs=S.bbs.concat(rows);
+ fillFilters();ctxChange();renderInv();
+ addHist('คำนวณเหล็ก '+rows.length+' รายการ · '+S.floor+' · '+S.zone);saveAll(0);
+ toast('คำนวณสำเร็จ '+rows.length+' รายการ'+(usedStock?' · ดึงเศษจากคลังมาใช้ '+usedStock+' ชิ้น':''),'#16A34A');
+ go('s4');
+}
+function fillFilters(){
+ function uniq(f){var o={},a=[];S.bbs.forEach(function(b){var v=f(b);if(!o[v]){o[v]=1;a.push(v)}});return a}
+ function set(id,arr,lbl){var e=$(id),v=e.value;e.innerHTML='<option value="">'+lbl+'</option>'+arr.map(function(a){return '<option>'+a+'</option>'}).join('');e.value=v;}
+ set('fl_cat',uniq(function(b){return CATNM(b.cat)}),'ทุกหมวดงาน');set('fl_size',uniq(function(b){return b.size}),'ทุกขนาด');
+ set('fl_floor',uniq(function(b){return b.floor}),'ทุกชั้น');set('fl_zone',uniq(function(b){return b.zone}),'ทุกโซน');
+}
+function filtered(){
+ function g(i){return $(i).value}var q=(g('fl_q')||'').toLowerCase(),src=g('fl_src');
+ return S.bbs.filter(function(b){return (!g('fl_cat')||CATNM(b.cat)===g('fl_cat'))&&(!g('fl_role')||b.role===g('fl_role'))&&
+  (!g('fl_type')||b.type===g('fl_type'))&&(!g('fl_size')||b.size===g('fl_size'))&&(!g('fl_floor')||b.floor===g('fl_floor'))&&
+  (!g('fl_zone')||b.zone===g('fl_zone'))&&(!src||(src==='stock'?(b.src==='stock'||b.src==='mix'):b.src===src))&&
+  (!q||String(b.mark).toLowerCase().indexOf(q)>=0||b.desc.toLowerCase().indexOf(q)>=0);});
+}
+function srcTag(b){
+ if(b.src==='stock')return '<span class="src-stk">จากคลัง</span>';
+ if(b.src==='mix')return '<span class="src-stk">ผสม ('+b.stockQty+' จากคลัง)</span>';
+ return '<span class="src-new">เหล็กใหม่</span>';
+}
+function renderBBS(){
+ var d=filtered(),grp={},h='';
+ d.forEach(function(b){(grp[b.cat]=grp[b.cat]||[]).push(b)});
+ Object.keys(grp).forEach(function(c){
+  var sub=0;grp[c].forEach(function(b){sub+=b.wTot});
+  h+='<tr class="grp"><td colspan="10">▼ หมวดงาน '+CATNM(c)+' ('+CATOF(c).sym+') — '+grp[c].length+' รายการ · '+CATOF(c).basis+'</td><td>'+f2(sub)+'</td><td colspan="4"></td></tr>';
+  grp[c].forEach(function(b){
+   h+='<tr><td><b>'+esc(b.mark)+'-'+(b.part||'')+'</b></td><td>'+(b.role?'<span class="rtag r-'+b.role+'">'+ROLES[b.role]+'</span>':'-')+'</td>'+
+   '<td style="white-space:normal;min-width:230px">'+esc(b.desc)+'</td><td>'+b.size+' / '+b.grade+'</td><td>'+b.shape+'</td>'+
+   '<td class="segtxt">'+segStr(b)+'</td><td><b>'+f2(b.cutLen)+'</b></td>'+
+   '<td>'+(b.per!==undefined?b.per+' × '+fx(b.factor):'-')+'</td><td><b>'+b.qty+'</b></td><td>'+f3(b.wPer)+'</td><td><b>'+f2(b.wTot)+'</b></td>'+
+   '<td>'+CATNM(b.cat)+'</td><td>'+b.floor+'</td><td>'+b.zone+'</td><td>'+srcTag(b)+'</td></tr>';
+  });
+ });
+ $('bbsBody').innerHTML=h||'<tr><td colspan="15" style="text-align:center;padding:26px;color:var(--muted)">ยังไม่มีข้อมูล — กลับไปส่วนที่ 3 แล้วกด Calculate</td></tr>';
+ var tw=0,tq=0;d.forEach(function(b){tw+=b.wTot;tq+=b.qty});
+ $('bbsFoot').innerHTML=d.length?'<tr><td colspan="8">รวมทั้งสิ้น ('+d.length+' รายการ)</td><td>'+tq+'</td><td></td><td>'+f2(tw)+' kg</td><td colspan="4">= '+f3(tw/1000)+' ton</td></tr>':'';
+ renderCalcKpi();renderSums();renderCut();renderBend();
+}
+function renderSums(){
+ var fc=$('fl_cat').value,ff=$('fl_floor').value,fz=$('fl_zone').value,tw=0;
+ var list=S.sums.filter(function(s){return (!fc||CATNM(s.cat)===fc)&&(!ff||s.floor===ff)&&(!fz||s.zone===fz)});
+ $('sumBody').innerHTML=list.map(function(s){tw+=s.wTot;
+  return '<tr><td><b>'+esc(s.mark)+'</b></td><td>'+CATNM(s.cat)+'</td><td>'+s.floor+' / '+s.zone+'</td>'+
+  '<td>'+f2(s.dims.b)+' × '+f2(s.dims.L)+' × '+f2(s.dims.h)+'</td><td>'+s.qty+'</td><td><span class="rtag r-basis">'+s.basis+'</span></td>'+
+  '<td><b>'+f2(s.perUnit)+'</b> kg/'+s.unit+'</td><td>× '+fx(s.mult)+' '+s.multLbl+'</td><td><b>'+f2(s.wTot)+'</b></td></tr>';
+ }).join('')||'<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted)">ยังไม่มีข้อมูล</td></tr>';
+ $('sumFoot').innerHTML=list.length?'<tr><td colspan="8">รวม</td><td>'+f2(tw)+' kg</td></tr>':'';
+}
+function renderCalcKpi(){
+ var tw=0,nb=0,iw=0,ww=0;S.bbs.forEach(function(b){tw+=b.wTot});
+ S.cutPlans.forEach(function(p){p.bars.forEach(function(b){if(b.src==='new')nb++})});
+ S.inv.forEach(function(o){iw+=o.len*STEEL[o.size].w});S.waste.forEach(function(o){ww+=o.len*STEEL[o.size].w});
+ var eff=(tw+iw+ww)>0?tw/(tw+iw+ww)*100:0;
+ $('calcKpi').innerHTML=kpi('น้ำหนักเหล็กรวม',f2(tw),'kg = '+f3(tw/1000),'ton','')+kpi('เหล็กเส้นเต็มที่ใช้',nb,'เส้น','o')+
+  kpi('ประสิทธิภาพการตัด',f2(eff),'% Efficiency','g')+kpi('รายการ BBS',S.bbs.length,'รายการ · '+S.sums.length+' ชิ้นส่วน','');
+}
+
+/* --- Cutting Pattern --- */
+function renderCut(){
+ var fc=$('fl_cat').value,fs=$('fl_size').value,ff=$('fl_floor').value,fz=$('fl_zone').value;
+ var show=S.cutPlans.filter(function(p){return (!fc||CATNM(p.cat)===fc)&&(!fs||p.size===fs)&&(!ff||p.floor===ff)&&(!fz||p.zone===fz)});
+ var cols=['#0B1F3A','#1D4ED8','#7C3AED','#0891B2','#B45309','#BE185D'],h='',cnt=0,scrap=proj().scrap||0.6;
+ show.forEach(function(pl){pl.bars.forEach(function(b){
+  if(!b.pieces.length||++cnt>120)return;
+  var W=600,X0=10,BW=W-20,k=BW/b.total,x=X0,svg='<svg viewBox="0 0 '+W+' 64" style="width:100%;height:auto">';
+  svg+='<rect x="'+X0+'" y="6" width="'+BW+'" height="28" fill="#E5E7EB" rx="3"/>';
+  b.pieces.forEach(function(p,j){var q=typeof p==='number'?{len:p,lbl:''}:p,w=q.len*k;
+   svg+='<g><title>'+esc(q.lbl)+' = '+f2(q.len)+' m</title><rect x="'+x+'" y="6" width="'+w+'" height="28" fill="'+cols[j%6]+'" stroke="#fff" stroke-width="1.5"/>';
+   if(w>80&&q.lbl)svg+='<text x="'+(x+w/2)+'" y="24" text-anchor="middle" fill="#fff" font-size="10.5" font-family="Kanit">'+esc(q.lbl)+' · '+f2(q.len)+'</text>';
+   else if(w>28)svg+='<text x="'+(x+w/2)+'" y="24" text-anchor="middle" fill="#fff" font-size="10" font-family="Kanit">'+f2(q.len)+'</text>';
+   svg+='</g>';x+=w;});
+  var rw=b.rem*k;
+  if(rw>0.5){svg+='<rect x="'+x+'" y="6" width="'+rw+'" height="28" fill="'+(b.rem>=scrap?'#16A34A':'#9CA3AF')+'"/>';
+   if(rw>30)svg+='<text x="'+(x+rw/2)+'" y="24" text-anchor="middle" fill="#fff" font-size="10" font-family="Kanit">'+f2(b.rem)+'</text>';}
+  for(var m=0;m<=Math.floor(b.total+1e-9);m++){var tx=X0+m*k;
+   svg+='<line x1="'+tx+'" y1="38" x2="'+tx+'" y2="'+(m%2?42:45)+'" stroke="#64748B"/>';
+   if(m%2===0||b.total<4)svg+='<text x="'+tx+'" y="57" text-anchor="middle" font-size="9.5" fill="#64748B" font-family="Kanit">'+m+' m</text>';}
+  svg+='<line x1="'+X0+'" y1="38" x2="'+(X0+BW)+'" y2="38" stroke="#64748B"/>';
+  svg+='<g class="saw" opacity="0"><line x1="'+X0+'" y1="1" x2="'+X0+'" y2="38" stroke="#DC2626" stroke-width="2.5"/><circle cx="'+X0+'" cy="2" r="4" fill="#DC2626"/></g></svg>';
+  h+='<div class="vis"><div class="t"><span>'+pl.size+' · '+CATNM(pl.cat)+' · '+pl.floor+' / '+pl.zone+'</span><span>'+
+   '<span class="'+(b.src==='stock'?'src-stk':'src-new')+'">'+(b.src==='stock'?'จากคลัง '+b.id+' ('+f2(b.total)+' m)':'เหล็กใหม่ '+f2(b.total)+' m')+'</span>'+
+   ' · ตัด '+b.pieces.length+' ชิ้น · เหลือ '+f2(b.rem)+' m</span></div>'+svg+'</div>';
+ });});
+ if(cnt>120)h+='<div class="note">แสดง 120 เส้นแรก — ใช้ตัวกรองด้านบนเพื่อดูเฉพาะหมวด / ขนาด</div>';
+ $('cutVis').innerHTML=h||'<div style="color:var(--muted);padding:18px;text-align:center">ยังไม่มีแผนการตัด</div>';
+}
+function playCut(){
+ document.querySelectorAll('#cutVis .saw').forEach(function(g){
+  g.setAttribute('opacity','1');var x=0;
+  var iv=setInterval(function(){x+=9;g.setAttribute('transform','translate('+x+',0)');
+   if(x>580){clearInterval(iv);g.setAttribute('opacity','0');g.setAttribute('transform','translate(0,0)');}},18);});
+ toast('กำลังเล่น Animation การตัดเหล็ก','#0B1F3A');
+}
+
+/* --- รูปแบบการดัดเหล็ก --- */
+function shapeSVG(r){
+ var W=360,H=150,s=(r.segs&&r.segs.length)?r.segs:[seg(r.cutLen||1,'')],g='';
+ var st='stroke="#0B1F3A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+ function T(x,y,t,c,a){return '<text x="'+(+x).toFixed(1)+'" y="'+(+y).toFixed(1)+'" font-size="11" fill="'+(c||'#DC2626')+'" font-family="Kanit" font-weight="600" text-anchor="'+(a||'middle')+'">'+esc(t)+'</text>'}
+ if(r.shape==='S51'&&s.length>=2){
+  var bw=Math.max(s[0].len,0.01),bh=Math.max(s[1].len,0.01),k=Math.min(190/bw,78/bh),w=Math.max(bw*k,24),hh=Math.max(bh*k,18),x=(W-w)/2,y=(H-hh)/2-8;
+  g='<path class="bnd" d="M'+(x+22)+' '+y+' H'+(x+w)+' V'+(y+hh)+' H'+x+' V'+y+' H'+(x+22)+'" '+st+'/>'+
+   '<path d="M'+x+' '+(y+6)+' l15 15 M'+(x+8)+' '+y+' l15 15" stroke="#DC2626" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+   T(x+w/2,y-8,f2(bw)+' m')+T(x+w+8,y+hh/2+4,f2(bh)+' m','#DC2626','start')+
+   T(W/2,y+hh+18,[s[0].note,s[1].note].filter(Boolean).join(' · '),'#0F766E')+
+   T(W/2,y+hh+33,'ขอ 135° × 2 = '+f2((s[4]||{}).len)+' m/ข้าง','#475569');
+ }else{
+  var L0=s[0].v?s[0]:null,R0=(s.length>1&&s[s.length-1].v)?s[s.length-1]:null,body=s.filter(function(q){return !q.v});
+  var bl=0;body.forEach(function(q){bl+=q.len});bl=Math.max(bl,0.01);
+  var x0=52,x1=W-52,yb=92,k2=(x1-x0)/bl,d;
+  function vp(l){return Math.max(14,Math.min(l*k2,62))}
+  if(r.shape==='S31')d='M'+(x0+16)+' '+(yb-18)+' L'+x0+' '+(yb-6)+' V'+yb+' H'+x1+' V'+(yb-6)+' L'+(x1-16)+' '+(yb-18);
+  else d=(L0?'M'+x0+' '+(yb-vp(L0.len))+' V'+yb:'M'+x0+' '+yb)+' H'+x1+(R0?' V'+(yb-vp(R0.len)):'');
+  g='<path class="bnd" d="'+d+'" '+st+'/>';
+  var cx=x0;body.forEach(function(q,i){var w=q.len*k2;
+   if(i>0)g+='<line x1="'+cx+'" y1="'+yb+'" x2="'+(cx+w)+'" y2="'+yb+'" stroke="#FF6B1A" stroke-width="5" stroke-linecap="round"/>';
+   if(body.length>1&&w>36)g+=T(cx+w/2,yb-9,f2(q.len),i>0?'#C2410C':'#0B1F3A');cx+=w;});
+  g+='<line x1="'+x0+'" y1="'+(yb+10)+'" x2="'+x1+'" y2="'+(yb+10)+'" stroke="#94A3B8"/>'+
+   '<line x1="'+x0+'" y1="'+(yb+6)+'" x2="'+x0+'" y2="'+(yb+14)+'" stroke="#94A3B8"/><line x1="'+x1+'" y1="'+(yb+6)+'" x2="'+x1+'" y2="'+(yb+14)+'" stroke="#94A3B8"/>'+
+   T((x0+x1)/2,yb+26,f2(bl)+' m')+T((x0+x1)/2,yb+42,body.map(function(q){return q.note}).filter(Boolean).join(' + '),'#0F766E');
+  if(L0)g+=T(x0-7,yb-(r.shape==='S31'?12:vp(L0.len)/2)+4,f2(L0.len),'#DC2626','end');
+  if(R0)g+=T(x1+7,yb-(r.shape==='S31'?12:vp(R0.len)/2)+4,f2(R0.len),'#DC2626','start');
+ }
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:460px;height:auto;background:#fff;border-radius:8px">'+g+'</svg>';
+}
+function renderBend(){
+ var seen={},list=[];
+ filtered().forEach(function(b){var k=b.mark+b.part+b.cutLen+b.floor+b.zone;if(!seen[k]){seen[k]=1;list.push(b)}});
+ $('bendVis').innerHTML=list.slice(0,80).map(function(b){
+  var dm=b.dims||{};
+  return '<div class="vis"><div class="t"><span>'+esc(b.mark)+'-'+(b.part||'')+' · '+(ROLES[b.role]||'')+' · '+b.size+' · '+CATNM(b.cat)+' · '+b.floor+'</span>'+
+  '<span>'+b.shape+' — '+((SHAPES[b.shape]||{}).n||'')+'</span></div>'+
+  '<div class="dim">ขนาดจากส่วนที่ 3: b = '+f2(dm.b)+' · L = '+f2(dm.L)+' · h = '+f2(dm.h)+' m'+(b.cv?' · หัก cover':' · ไม่หัก cover')+(b.cat==='footing'?' · (ฐานรากใช้ b, L, h กำหนดระยะงอ 90°)':'')+'</div>'+
+  shapeSVG(b)+'<div class="fx">ยาวตัด = '+segStr(b)+' = '+f3((b.sumSeg||b.cutLen)-(b.ded||0))+' → ปัดขึ้น <b>'+f2(b.cutLen)+' m</b>'+
+  (b.per!==undefined?' · '+b.per+' เส้น/หน่วยอ้างอิง × '+fx(b.factor)+' = <b>'+b.qty+' เส้น</b>':' × '+b.qty+' เส้น')+'</div></div>';
+ }).join('')||'<div style="color:var(--muted);padding:18px;text-align:center">ยังไม่มีรูปแบบการดัด</div>';
+}
+function playBend(){
+ document.querySelectorAll('#bendVis .bnd').forEach(function(p){
+  var L=p.getTotalLength?p.getTotalLength():400;
+  p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L;
+  setTimeout(function(){p.style.transition='stroke-dashoffset 1.5s ease';p.style.strokeDashoffset=0;},40);});
+ toast('กำลังเล่น Animation การดัดเหล็ก','#0B1F3A');
+}
+
+/* ===================== ส่วนที่ 5 : คลังเหล็ก ===================== */
+function invTab(i,el){document.querySelectorAll('#s5 .subtab').forEach(function(x){x.classList.remove('on')});el.classList.add('on');
+ [0,1,2].forEach(function(n){$('inv'+n).classList.toggle('hide',n!==i)});}
+function renderInv(){
+ var sc=proj().scrap||0.6,tw=0,iw=0,ww=0,reuse=0;
+ S.bbs.forEach(function(b){tw+=b.wTot;reuse+=(b.stockQty||0)*b.wPer});
+ S.inv.forEach(function(o){iw+=o.len*STEEL[o.size].w});S.waste.forEach(function(o){ww+=o.len*STEEL[o.size].w});
+ $('invDesc').textContent='เกณฑ์เศษใช้งานต่อได้: ความยาว ≥ '+f2(sc)+' m · น้อยกว่านั้นนับเป็นเศษทิ้ง';
+ $('invKpi').innerHTML=kpi('เหล็กใช้ไปรวม',f2(tw),'kg','')+kpi('เศษใช้งานต่อได้ ≥'+f2(sc)+' m',f2(iw),'kg · '+S.inv.length+' ท่อน','g')+
+  kpi('เศษใช้ต่อไม่ได้ <'+f2(sc)+' m',f2(ww),'kg · '+S.waste.length+' ท่อน','r')+kpi('นำเศษกลับมาใช้',tw>0?f2(reuse/tw*100):'0.00','% ของน้ำหนักรวม','o');
+ var g1={};S.bbs.forEach(function(b){if(!g1[b.size])g1[b.size]={qty:0,len:0,w:0,cats:{}};
+  g1[b.size].qty+=b.qty;g1[b.size].len+=b.cutLen*b.qty;g1[b.size].w+=b.wTot;g1[b.size].cats[CATNM(b.cat)]=1;});
+ $('inv0').innerHTML='<div class="tblwrap"><table><thead><tr><th>ชนิด</th><th>ขนาด</th><th>เกรด</th><th>จำนวนชิ้นตัด</th><th>ความยาวรวม (m)</th><th>เทียบเส้นเต็ม</th><th>น้ำหนักรวม (kg)</th><th>หมวดงาน</th></tr></thead><tbody>'+
+  (Object.keys(g1).map(function(k){var st=STEEL[k];
+   return '<tr><td>'+st.t+'</td><td><b>'+k+'</b></td><td>'+gradeOf(k)+'</td><td>'+g1[k].qty+'</td><td>'+f2(g1[k].len)+'</td><td>'+Math.ceil(g1[k].len/st.stock)+' เส้น × '+f2(st.stock)+' m</td><td><b>'+f2(g1[k].w)+'</b></td><td>'+Object.keys(g1[k].cats).join(', ')+'</td></tr>';
+  }).join('')||'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--muted)">ยังไม่มีข้อมูล</td></tr>')+'</tbody></table></div>';
+ $('inv1').innerHTML='<div class="note">เศษความยาว ≥ '+f2(sc)+' m ระบบจะดึงมาใช้ก่อนเหล็กใหม่ทุกครั้งที่คำนวณ</div><div class="tblwrap"><table><thead><tr><th>รหัสเศษ</th><th>ชนิด</th><th>ขนาด</th><th>ความยาว (m)</th><th>เทียบเส้นเต็ม</th><th>น้ำหนัก (kg)</th><th>มาจาก</th><th>วันที่</th></tr></thead><tbody>'+
+  (S.inv.map(function(o){var st=STEEL[o.size];
+   return '<tr><td><b>'+o.id+'</b></td><td>'+st.t+'</td><td>'+o.size+'</td><td><b style="color:var(--green)">'+f2(o.len)+'</b></td><td><div class="bar-vis"><i style="width:'+(o.len/st.stock*100).toFixed(0)+'%"></i></div></td><td>'+f3(o.len*st.w)+'</td><td>'+CATNM(o.cat)+' · '+o.floor+' / '+o.zone+'</td><td style="font-size:12px">'+o.date+'</td></tr>';
+  }).join('')||'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--muted)">ยังไม่มีเศษเหล็กในคลัง</td></tr>')+'</tbody></table></div>';
+ var g3={};S.waste.forEach(function(o){if(!g3[o.size])g3[o.size]={n:0,len:0};g3[o.size].n++;g3[o.size].len+=o.len;});
+ $('inv2').innerHTML='<div class="warn">เศษความยาวน้อยกว่า '+f2(sc)+' m ไม่สามารถนำกลับมาใช้ในงานโครงสร้างได้</div><div class="tblwrap"><table><thead><tr><th>ชนิด</th><th>ขนาด</th><th>จำนวนท่อน</th><th>ความยาวรวม (m)</th><th>น้ำหนักรวม (kg)</th><th>% ของเหล็กทั้งหมด</th></tr></thead><tbody>'+
+  (Object.keys(g3).map(function(k){var st=STEEL[k],w=g3[k].len*st.w;
+   return '<tr><td>'+st.t+'</td><td><b>'+k+'</b></td><td>'+g3[k].n+'</td><td>'+f2(g3[k].len)+'</td><td><b style="color:var(--red)">'+f2(w)+'</b></td><td>'+(tw>0?f2(w/tw*100):'0.00')+'%</td></tr>';
+  }).join('')||'<tr><td colspan="6" style="text-align:center;padding:22px;color:var(--muted)">ยังไม่มีเศษทิ้ง</td></tr>')+'</tbody></table></div>';
+}
+
+/* ===================== ส่วนที่ 6 : DASHBOARD ===================== */
+var PAL=['#FF6B1A','#0B1F3A','#16A34A','#1D4ED8','#7C3AED','#DC2626','#F59E0B','#0891B2','#BE185D','#65A30D'];
+function mk(id,type,labels,data){
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart($(id),{type:type,data:{labels:labels,datasets:[{label:'kg',data:data,backgroundColor:PAL,
+  borderWidth:type==='bar'?0:2,borderColor:'#fff',borderRadius:type==='bar'?6:0}]},
+  options:{responsive:true,maintainAspectRatio:false,
+   plugins:{legend:{display:type!=='bar',position:'bottom',labels:{font:{family:'Kanit',size:12},padding:11}}},
+   scales:type==='bar'?{y:{beginAtZero:true,ticks:{font:{family:'Kanit'}}},x:{ticks:{font:{family:'Kanit'}}}}:{}}});
+}
+function agg(fn){var o={};S.bbs.forEach(function(b){var k=fn(b);o[k]=(o[k]||0)+b.wTot});return o}
+function vals(o){return Object.keys(o).map(function(k){return +o[k].toFixed(2)})}
+function renderDash(){
+ if(!S.bbs.length){$('dashKpi').innerHTML='<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">ยังไม่มีข้อมูล — กรุณาคำนวณในส่วนที่ 4 ก่อน</div>';return;}
+ var tw=0,nb=0,re=0,ww=0;S.bbs.forEach(function(b){tw+=b.wTot;re+=(b.stockQty||0)*b.wPer});
+ S.cutPlans.forEach(function(p){p.bars.forEach(function(b){if(b.src==='new')nb++})});S.waste.forEach(function(o){ww+=o.len*STEEL[o.size].w});
+ $('dashKpi').innerHTML=kpi('น้ำหนักเหล็กรวม',f3(tw/1000),'ton','')+kpi('เส้นเต็มที่ต้องสั่ง',nb,'เส้น','o')+
+  kpi('ใช้เศษจากคลัง',f2(re/tw*100),'%','g')+kpi('Waste',f2(ww/tw*100),'% = '+f2(ww)+' kg','r');
+ var bs=agg(function(b){return b.size}),bt=agg(function(b){return b.type+' ('+b.grade+')'}),bc=agg(function(b){return CATNM(b.cat)}),
+  bf=agg(function(b){return b.floor}),br=agg(function(b){return ROLES[b.role]||'อื่น ๆ'});
+ mk('c1','pie',Object.keys(bs),vals(bs));mk('c2','doughnut',Object.keys(bt),vals(bt));mk('c3','pie',Object.keys(bc),vals(bc));
+ mk('c4','bar',Object.keys(bc),vals(bc));mk('c5','bar',Object.keys(bf),vals(bf));mk('c7','doughnut',Object.keys(br),vals(br));
+ var need={};S.bbs.forEach(function(b){need[b.size]=(need[b.size]||0)+b.cutLen*b.qty});
+ var nk=Object.keys(need),nv=nk.map(function(k){return Math.ceil(need[k]/STEEL[k].stock)});
+ mk('c6','bar',nk,nv);
+}
+
+/* ===================== ส่วนที่ 7 : มาตรฐาน ===================== */
+function refTab(i,el){document.querySelectorAll('#s7 .subtab').forEach(function(x){x.classList.remove('on')});el.classList.add('on');
+ [0,1,2,3].forEach(function(n){$('ref'+n).classList.toggle('hide',n!==i)});}
+function renderRef(){
+ $('ref0').innerHTML='<div class="grid4">'+Object.keys(STEEL).map(function(k){
+  var s=STEEL[k],rib=s.t==='DB',ribs='';
+  if(rib)for(var i=0;i<9;i++)ribs+='<line x1="'+(16+i*11)+'" y1="'+(23-s.d/4.8-3)+'" x2="'+(22+i*11)+'" y2="'+(23+s.d/4.8+3)+'" stroke="#334155" stroke-width="2.2"/>';
+  return '<div class="steelcard"><div class="top"><b>'+k+'</b><div style="font-size:12px;opacity:.8">'+(rib?'เหล็กข้ออ้อย Deformed Bar':'เหล็กเส้นกลม Round Bar')+'</div></div><div class="bd">'+
+  '<svg viewBox="0 0 120 46" style="width:100%;height:46px;background:#F1F5F9;border-radius:6px"><line x1="8" y1="23" x2="112" y2="23" stroke="#64748B" stroke-width="'+Math.max(6,s.d/2.4)+'" stroke-linecap="round"/>'+ribs+'</svg>'+
+  '<div style="margin-top:7px">Ø '+s.d+' mm · '+(rib?'SD30 / SD40 / SD50':'SR24')+'<br>น้ำหนัก <b>'+s.w+'</b> kg/m<br>พื้นที่หน้าตัด '+s.a+' mm²<br>ความยาวมาตรฐาน <b>'+f2(s.stock)+' m</b><br><span style="color:var(--orange);font-size:12px">'+s.std+'</span></div></div></div>';
+ }).join('')+'</div>';
+ $('ref1').innerHTML='<div class="tblwrap"><table><thead><tr><th>ขนาด</th><th>ชนิด</th><th>Ø (mm)</th><th>น้ำหนัก (kg/m)</th><th>พื้นที่หน้าตัด (mm²)</th><th>ความยาวมาตรฐาน (m)</th><th>น้ำหนักต่อเส้น (kg)</th><th>มาตรฐาน</th></tr></thead><tbody>'+
+  Object.keys(STEEL).map(function(k){var s=STEEL[k];return '<tr><td><b>'+k+'</b></td><td>'+(s.t==='DB'?'ข้ออ้อย':'กลม')+'</td><td>'+s.d+'</td><td>'+s.w+'</td><td>'+s.a+'</td><td>'+f2(s.stock)+'</td><td><b>'+f2(s.w*s.stock)+'</b></td><td>'+s.std+'</td></tr>'}).join('')+
+  '</tbody></table></div><div class="note" style="margin-top:12px">สูตรน้ำหนักมาตรฐาน W = d² ÷ 162 × L (kg) เมื่อ d = เส้นผ่านศูนย์กลาง (mm) และ L = ความยาว (m)</div>';
+ var p=proj();
+ $('ref2').innerHTML='<div class="note">อ้างอิง ACI 318-19 ร่วมกับ มอก. 20-2559 (SR24) และ มอก. 24-2559 (SD30/SD40/SD50) · โครงการนี้ใช้ f\'c '+p.fc+' ksc · fy '+p.fy+' ksc</div>'+
+  '<div class="tblwrap"><table><thead><tr><th>หัวข้อ</th><th>มาตรฐานอ้างอิง</th><th>ค่าที่ระบบใช้</th></tr></thead><tbody>'+
+  '<tr><td>ความยาวเหล็กมาตรฐาน</td><td>มอก. 20 / 24-2559</td><td>RB 10.00 m · DB 12.00 m</td></tr>'+
+  '<tr><td>ระยะฝังยึด ld</td><td>ACI 318-19 §25.4.2</td><td>ld = fy·db / (1.1·√f\'c·2.5) ≥ 300 mm · DB20 = '+f3(devLen('DB20'))+' m</td></tr>'+
+  '<tr><td>ระยะทาบ Class B</td><td>ACI 318-19 §25.5.2</td><td>1.3 ld ≥ 300 mm · DB20 = '+f3(lapLen('DB20'))+' m</td></tr>'+
+  '<tr><td>ระยะปลายงอ 90° (หมวดทั่วไป)</td><td>ACI 318-19 §25.3.1</td><td>12db ≥ 150 mm</td></tr>'+
+  '<tr><td>ระยะปลายงอ 90° (หมวดฐานราก)</td><td>ตามคำขอพิเศษ</td><td>ใช้ขนาดความกว้าง b, ยาว L, สูง h ตามข้อมูลที่ระบุในส่วนที่ 3</td></tr>'+
+  '<tr><td>ตะขอปลอก 135°</td><td>ACI 318-19 §25.3.2</td><td>6db ≥ 75 mm</td></tr>'+
+  '<tr><td>Ø ดัดต่ำสุด เหล็กหลัก</td><td>ACI 318-19 §25.3.1</td><td>6db (DB10–DB25) · 8db (DB28–DB32) · ปลอก 4db</td></tr>'+
+  '<tr><td>การปัดความยาวตัด</td><td>แนวปฏิบัติ BBS</td><td>ปัดขึ้นทุก 5 mm</td></tr></tbody></table></div>'+
+  '<h3 style="margin:16px 0 9px;font-size:16px;color:var(--navy)">หลักการคิดปริมาณต่อหน่วย</h3><div class="tblwrap"><table><thead><tr><th>หมวดงาน</th><th>ความหมายขนาด</th><th>หลักการคิด</th><th>ตัวคูณ</th></tr></thead><tbody>'+
+  CATS.map(function(c){return '<tr><td><b>'+c.nm+' ('+c.sym+')</b></td><td>'+c.dim.b+' · '+c.dim.L+' · '+c.dim.h+'</td><td>'+c.basis+'</td><td>'+c.multTxt+'</td></tr>'}).join('')+'</tbody></table></div>';
+ var demo={S00:[seg(3.5,'h ตามแบบ'),seg(0.71,'ทาบ')],S11:[seg(1.2,'h + ทาบ'),seg(0.24,'ขอ',1)],S21:[seg(0.19,'ขอ',1),seg(1.2,'b ตามแบบ'),seg(0.19,'ขอ',1)],
+  S31:[seg(0.075,'',1),seg(0.40,'b ตามแบบ'),seg(0.075,'',1)],S51:[seg(0.30,'b ตามแบบ'),seg(0.60,'h ตามแบบ'),seg(0.30,''),seg(0.60,''),seg(0.075,'',1),seg(0.075,'',1)]};
+ $('ref3').innerHTML='<div class="grid2">'+Object.keys(demo).map(function(k){
+  return '<div class="vis"><div class="t"><span><b>'+k+'</b></span><span>'+SHAPES[k].n+'</span></div>'+shapeSVG({shape:k,segs:demo[k]})+
+  '<div class="fx">'+SHAPES[k].f+' · จุดดัด '+SHAPES[k].bends+' จุด</div></div>';}).join('')+'</div>';
+}
+
+/* ===================== ส่วนที่ 8 : SAVE / RESUME / LOGOUT ===================== */
+function pack(){return {bbs:S.bbs,sums:S.sums,members:S.members,inv:S.inv,waste:S.waste,cutPlans:S.cutPlans,hist:S.hist,raw:S.raw,
+ pdfName:S.pdfName,cat:S.cat,floor:S.floor,zone:S.zone,opt:S.opt};}
+function saveAll(notify){
+ if(!S.project)return;
+ if(S.readonly){if(notify)toast('โหมดดูอย่างเดียว บันทึกไม่ได้','#DC2626');return;}
+ try{
+  if(notify)addHist('บันทึกงานทั้งหมด');
+  localStorage.setItem(KEY+'_data_'+S.project.code,JSON.stringify(pack()));
+  var ps=allProjects();ps.forEach(function(p){if(p.code===S.project.code){p.updated=nowT();p.bbsCount=S.bbs.length;}});saveProjects(ps);
+  localStorage.setItem(KEY+'_last',JSON.stringify({user:S.user,code:S.project.code,page:S.page}));
+  $('saveStat').textContent='บันทึกล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  if(notify){renderHist();toast('บันทึกเรียบร้อย — เข้ามาใหม่ทำงานต่อได้ทันที','#16A34A');}
+ }catch(e){toast('พื้นที่จัดเก็บของเบราว์เซอร์เต็ม','#DC2626');}
+}
+function addHist(ev){S.hist.unshift({t:nowT(),u:S.user?S.user.name:'-',ev:ev,n:S.bbs.length});if(S.hist.length>30)S.hist.pop();}
+function renderHist(){
+ $('sessInfo').innerHTML='ตำแหน่งงานล่าสุด <b>'+CATNM(S.cat)+' › '+S.floor+' › '+S.zone+'</b> · ชิ้นส่วน <b>'+S.members.length+'</b> รายการ · BBS <b>'+S.bbs.length+
+  '</b> รายการ · เศษในคลัง <b>'+S.inv.length+'</b> ท่อน'+(S.pdfName?' · ไฟล์แบบ: '+esc(S.pdfName):'')+' · ข้อมูลทั้งหมดจะยังแสดงอยู่เมื่อเข้าระบบครั้งถัดไป';
+ $('histBody').innerHTML=S.hist.map(function(h){return '<tr><td>'+h.t+'</td><td>'+esc(h.u)+'</td><td>'+esc(h.ev)+'</td><td>'+h.n+'</td></tr>'}).join('')||
+  '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">ยังไม่มีประวัติ</td></tr>';
+}
+function askLogout(){
+ $('modalBox').innerHTML='<div class="modal"><div class="box"><h3>ออกจากระบบ</h3>'+
+ '<p style="color:var(--muted);margin-bottom:16px;font-size:14px">ระบบจะบันทึกงานให้ก่อนออก และปล่อยสิทธิ์แก้ไขให้ผู้ใช้คนถัดไปทันที</p><div style="display:grid;gap:9px">'+
+ '<button class="btn btn-green" onclick="doLogout(1)">💾 บันทึกและออกจากระบบ</button>'+
+ '<button class="btn btn-red" onclick="doLogout(0)">ออกโดยไม่บันทึก</button>'+
+ '<button class="btn btn-grey" onclick="closeModal()">ยกเลิก</button></div></div></div>';
+}
+function doLogout(save){
+ if(save)saveAll(0);
+ if(S.project){var ps=allProjects();ps.forEach(function(p){if(p.code===S.project.code&&p.lockBy===S.user.id){p.lockBy=null;p.lockName=null;}});saveProjects(ps);}
+ closeModal();toast('ออกจากระบบเรียบร้อย','#0B1F3A');setTimeout(function(){location.reload()},700);
+}
+function exportProject(){
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({project:S.project,data:pack()},null,1)],{type:'application/json'}));
+ a.download='Backup_'+(S.project?S.project.code:'PRJ')+'.json';a.click();toast('ส่งออกสำเนาโครงการสำเร็จ','#16A34A');
+}
+setInterval(function(){if(S.project&&!S.readonly)saveAll(0)},120000);
+window.addEventListener('beforeunload',function(){if(S.project&&!S.readonly)saveAll(0)});
+
+/* ===================== EXPORT EXCEL ===================== */
+function hdr(t){var p=S.project||{};return [['BAR CUT STEEL 69 — '+t],['รหัสโครงการ',p.code||'','ชื่อโครงการ',p.name||''],
+ ['เจ้าของโครงการ',p.owner||'','ผู้รับเหมา',p.contractor||''],['ผู้จัดทำ',S.user?S.user.name:'','วันที่',nowT()],
+ ['ระยะหุ้มคอนกรีต',S.opt.cover?'หักตาม ACI':'ไม่หัก (ท่อนตรงยาวเท่าขนาดตามแบบ)'],[]];}
+function exportBBS(){
+ if(!S.bbs.length){toast('ยังไม่มีข้อมูลให้ Export','#DC2626');return;}
+ var wb=XLSX.utils.book_new(),d=filtered(),a=hdr('Bar Cut List (BBS)'),tot=0;
+ a.push(['Mark','ประเภท','รายละเอียด','ชนิด','ขนาด','เกรด','Shape','b (m)','L (m)','h (m)','ท่อนตามแบบ (m)','ยาวตัด (m)','เส้น/หน่วยอ้างอิง','ตัวคูณ','จำนวนรวม','นน./เส้น (kg)','นน.รวม (kg)','หมวดงาน','ชั้น','โซน','ที่มา']);
+ d.forEach(function(b){tot+=b.wTot;var dm=b.dims||{};
+  a.push([b.mark+'-'+(b.part||''),ROLES[b.role]||'',b.desc,b.type,b.size,b.grade,b.shape,dm.b,dm.L,dm.h,segStr(b),+f2(b.cutLen),b.per,+fx(b.factor),b.qty,+f3(b.wPer),+f2(b.wTot),
+   CATNM(b.cat),b.floor,b.zone,b.src==='stock'?'จากคลัง':(b.src==='mix'?'ผสม':'เหล็กใหม่')])});
+ a.push([]);a.push(['','','','','','','','','','','','','','','','รวม',+f2(tot)]);
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'1-BBS รวม');
+ var s=hdr('สรุปปริมาณต่อหน่วย');s.push(['Mark','หมวดงาน','ชั้น','โซน','b (m)','L (m)','h (m)','จำนวน','หลักการคิด','นน./หน่วย','หน่วย','ตัวคูณ','หน่วยตัวคูณ','นน.รวม (kg)']);
+ S.sums.forEach(function(x){s.push([x.mark,CATNM(x.cat),x.floor,x.zone,x.dims.b,x.dims.L,x.dims.h,x.qty,x.basis,+f2(x.perUnit),'kg/'+x.unit,+fx(x.mult),x.multLbl,+f2(x.wTot)])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s),'2-สรุปต่อหน่วย');
+ var g={};S.bbs.forEach(function(b){var k=CATNM(b.cat);if(!g[k])g[k]={q:0,w:0};g[k].q+=b.qty;g[k].w+=b.wTot});
+ var b3=hdr('สรุปตามหมวดงาน');b3.push(['หมวดงาน','จำนวนเส้น','น้ำหนัก (kg)','น้ำหนัก (ton)']);
+ Object.keys(g).forEach(function(k){b3.push([k,g[k].q,+f2(g[k].w),+f3(g[k].w/1000)])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b3),'3-สรุปหมวดงาน');
+ var nb={};S.cutPlans.forEach(function(p){p.bars.forEach(function(b){if(b.src==='new')nb[p.size]=(nb[p.size]||0)+1})});
+ var b4=hdr('สรุปตามขนาด (ใบสั่งซื้อ)');b4.push(['ขนาด','ชนิด','เส้นเต็ม (m)','จำนวนเส้นที่ต้องสั่ง','น้ำหนัก (kg)']);
+ Object.keys(nb).forEach(function(k){var st=STEEL[k];b4.push([k,st.t,st.stock,nb[k],+f2(nb[k]*st.stock*st.w)])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b4),'4-สรุปขนาด');
+ var b5=hdr('Cutting Plan');b5.push(['ขนาด','หมวดงาน','ชั้น','โซน','ที่มา','ความยาวเส้น (m)','ชิ้นที่ตัด','เศษเหลือ (m)','สถานะเศษ']);
+ S.cutPlans.forEach(function(p){p.bars.forEach(function(b){if(b.pieces.length)b5.push([p.size,CATNM(p.cat),p.floor,p.zone,b.src==='stock'?'คลัง '+b.id:'เหล็กใหม่',b.total,
+  b.pieces.map(function(x){return typeof x==='number'?f2(x):x.lbl+'='+f2(x.len)}).join(' | '),+f2(b.rem),b.rem>=(proj().scrap||0.6)?'เข้าคลัง':'เศษทิ้ง'])})});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b5),'5-Cutting Plan');
+ var b6=hdr('คลังเศษเหล็ก');b6.push(['รหัสเศษ','ขนาด','ความยาว (m)','น้ำหนัก (kg)','หมวดงาน','ชั้น','โซน','วันที่']);
+ S.inv.forEach(function(o){b6.push([o.id,o.size,+f2(o.len),+f3(o.len*STEEL[o.size].w),CATNM(o.cat),o.floor,o.zone,o.date])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b6),'6-คลังเศษเหล็ก');
+ XLSX.writeFile(wb,'BarCutList_'+S.project.code+'.xlsx');toast('Export Excel สำเร็จ 6 ชีต','#16A34A');
+}
+function exportInv(){
+ var wb=XLSX.utils.book_new(),sc=f2(proj().scrap||0.6),a=hdr('คลังเหล็ก — เศษใช้งานต่อได้ (≥'+sc+' m)');
+ a.push(['รหัสเศษ','ชนิด','ขนาด','ความยาว (m)','น้ำหนัก (kg)','หมวดงาน','ชั้น','โซน','วันที่']);
+ S.inv.forEach(function(o){a.push([o.id,STEEL[o.size].t,o.size,+f2(o.len),+f3(o.len*STEEL[o.size].w),CATNM(o.cat),o.floor,o.zone,o.date])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'เศษใช้ต่อได้');
+ var b=hdr('เศษใช้ต่อไม่ได้ (<'+sc+' m)');b.push(['ขนาด','ความยาว (m)','น้ำหนัก (kg)','หมวดงาน','ชั้น','โซน','วันที่']);
+ S.waste.forEach(function(o){b.push([o.size,+f2(o.len),+f3(o.len*STEEL[o.size].w),CATNM(o.cat),o.floor||'',o.zone||'',o.date||''])});
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b),'เศษทิ้ง');
+ XLSX.writeFile(wb,'Inventory_'+(S.project?S.project.code:'PRJ')+'.xlsx');toast('Export คลังเหล็กสำเร็จ','#16A34A');
+}
+function exportDash(){
+ if(!S.bbs.length){toast('ยังไม่มีข้อมูล','#DC2626');return;}
+ var wb=XLSX.utils.book_new();
+ [['ตามขนาด',function(b){return b.size}],['ตามชนิด',function(b){return b.type+' '+b.grade}],['ตามหมวดงาน',function(b){return CATNM(b.cat)}],
+  ['ตามชั้น',function(b){return b.floor}],['ตามประเภทเหล็กเสริม',function(b){return ROLES[b.role]||'อื่น ๆ'}]].forEach(function(x){
+  var o=agg(x[1]),a=hdr('Dashboard — '+x[0]),t=0;Object.keys(o).forEach(function(k){t+=o[k]});
+  a.push(['รายการ','น้ำหนัก (kg)','น้ำหนัก (ton)','สัดส่วน %']);
+  Object.keys(o).forEach(function(k){a.push([k,+f2(o[k]),+f3(o[k]/1000),+f2(o[k]/t*100)])});
+  a.push(['รวม',+f2(t),+f3(t/1000),100]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),x[0]);});
+ XLSX.writeFile(wb,'Dashboard_'+S.project.code+'.xlsx');toast('Export Dashboard สำเร็จ','#16A34A');
+}
+
+/* ===================== RESUME ===================== */
+(function(){
+ try{var l=JSON.parse(localStorage.getItem(KEY+'_last')||'null');
+  if(l&&l.user){$('u').value=l.user.id;setTimeout(function(){toast('พบงานค้างของ '+l.user.name+' — เข้าสู่ระบบเพื่อทำงานต่อ','#0B1F3A')},800);}}catch(e){}
+ $('p').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+ prev();
+})();
+</script>
+</body>
+</html>
