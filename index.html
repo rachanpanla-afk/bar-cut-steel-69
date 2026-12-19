@@ -255,7 +255,7 @@ main{padding:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avo
 
   <div class="card">
    <h3>Upload ไฟล์แบบงานโครงสร้าง (PDF / JPG / PNG)</h3>
-   <div class="desc">แบบแปลนและแบบขยาย: ฐานราก (F) · เสา (C) · คาน (B) · พื้น (S, FS) · ผนัง (SW) · บันได (ST) · PDF อ่านชั้นข้อความ · รูปภาพอ่านด้วย OCR</div>
+   <div class="desc">แบบแปลนและแบบขยาย: ฐานราก (F) · เสา (C) · คาน (B) · พื้น (S, FS) · ผนัง (SW) · PDF อ่านชั้นข้อความ · รูปภาพอ่านด้วย OCR</div>
    <div class="drop" onclick="document.getElementById('fileIn').click()">
     <div class="i">📄</div><div style="font-weight:600;margin-top:5px">คลิกเพื่อ Upload ไฟล์แบบโครงสร้าง</div>
     <div style="font-size:12px;color:var(--muted)">รองรับ .pdf .jpg .jpeg .png</div>
@@ -286,7 +286,7 @@ main{padding:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avo
     <th>หลักการคิด</th><th>ตัวคูณ</th><th>เหล็กเสริม</th><th>นน./หน่วย</th><th>นน.รวม</th><th>เชื่อมั่น</th><th></th></tr></thead>
     <tbody id="memBody"></tbody></table></div>
    <label class="opt"><input type="checkbox" id="optCover" onchange="setCover(this.checked)">
-    <span><b>หักระยะหุ้มคอนกรีต (Cover) ตาม ACI</b> — ไม่ติ๊ก: ท่อนตรงของเหล็กยาว<b>เท่ากับ b, L, h ตามแบบพอดี</b> · ติ๊ก: หัก 2 × cover (ฐานราก 0.075 · เสา/คาน 0.040 · พื้น/ผนัง/บันได 0.020 m)</span></label>
+    <span><b>หักระยะหุ้มคอนกรีต (Cover) ตาม ACI</b> — ไม่ติ๊ก: ท่อนตรงของเหล็กยาว<b>เท่ากับ b, L, h ตามแบบพอดี</b> · ติ๊ก: หัก 2 × cover (ฐานราก 0.075 · เสา/คาน 0.040 · พื้น/ผนัง 0.020 m)</span></label>
    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
     <div style="font-size:14px;color:var(--muted)">เลือกแล้ว <b id="selCount" style="color:var(--orange)">0</b> จาก <b id="totCount">0</b> รายการ · น้ำหนักประมาณ <b id="selW" style="color:var(--navy)">0.00</b> kg</div>
     <button class="btn" onclick="calculate()">⚙ Calculate คำนวณเหล็ก ▶</button>
@@ -322,7 +322,7 @@ main{padding:0}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avo
   </div>
   <div class="card">
    <h3>สรุปปริมาณต่อหน่วย (Per-Unit Quantity)</h3>
-   <div class="desc">ฐานราก: kg/ฐาน · เสา/ผนัง: kg/m สูง · คาน: kg/m ยาว · พื้น/บันได: kg/m² → คูณตัวคูณ = น้ำหนักรวม</div>
+   <div class="desc">ฐานราก: kg/ฐาน · เสา/ผนัง: kg/m สูง · คาน: kg/m ยาว · พื้น: kg/m² → คูณตัวคูณ = น้ำหนักรวม</div>
    <div class="tblwrap"><table>
     <thead><tr><th>Mark</th><th>หมวดงาน</th><th>ชั้น / โซน</th><th>ขนาดตามแบบ b × L × h (m)</th><th>จำนวน</th><th>หลักการคิด</th><th>นน./หน่วย</th><th>ตัวคูณ</th><th>นน.รวม (kg)</th></tr></thead>
     <tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table></div>
@@ -441,8 +441,8 @@ var CATS=[
  {k:'beam',ico:'▬',nm:'คาน',sym:'B',cover:0.040,unit:'m',basis:'ต่อความยาว 1 m',multTxt:'ความยาวรวม = จำนวน × L',dim:{b:'กว้าง b',L:'ยาว L',h:'ลึก h'}},
  {k:'slab',ico:'▤',nm:'พื้น',sym:'S, FS',cover:0.020,unit:'m²',basis:'ต่อพื้นที่ 1 m²',multTxt:'พื้นที่รวม = จำนวน × b × L',dim:{b:'กว้าง b',L:'ยาว L',h:'หนา h'}},
  {k:'wall',ico:'▯',nm:'ผนัง',sym:'SW',cover:0.020,unit:'m',basis:'ต่อความสูง 1 m',multTxt:'ความสูงรวม = จำนวน × h',dim:{b:'หนา b',L:'ยาว L',h:'สูง h'}},
- {k:'stair',ico:'◺',nm:'บันได',sym:'ST',cover:0.020,unit:'m²',basis:'ต่อพื้นที่ 1 m²',multTxt:'พื้นที่รวม = จำนวน × b × L',dim:{b:'กว้าง b',L:'ยาวตามลาด L',h:'หนาท้อง h'}}];
-var MULT_LBL={footing:'ฐาน',column:'m (สูงรวม)',beam:'m (ยาวรวม)',slab:'m²',wall:'m (สูงรวม)',stair:'m²'};
+];
+var MULT_LBL={footing:'ฐาน',column:'m (สูงรวม)',beam:'m (ยาวรวม)',slab:'m²',wall:'m (สูงรวม)'};
 function CATOF(k){for(var i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i];return CATS[0];}
 function CATNM(k){return CATOF(k).nm;}
 
@@ -474,17 +474,11 @@ var PL={
  wall:{
   vert:{r:'main',n:'เหล็กแกนตั้งผนัง — ระยะเรียง @ หรือระบุจำนวนเอง',q:'sp',ds:'DB12',dsp:0.20,dn:20},
   tie:{r:'sec',n:'เหล็กปลอกใหญ่ผนัง — รอบ b × L เรียงตามความสูง h',q:'sp',ds:'DB12',dsp:0.20,dn:15}},
- stair:{
-  botX:{r:'main',n:'เหล็กล่างตามแนวขั้นบันได — ลูกนอน + ลูกตั้ง',q:'sp',ds:'DB16',dsp:0.15},
-  topX:{r:'main',n:'เหล็กบนตามแนวขั้นบันได — ลูกนอน + ลูกตั้ง',q:'sp',ds:'DB12',dsp:0.15},
-  botY:{r:'sec',n:'เหล็กล่างขวางบันได — ตามความกว้าง b',q:'sp',ds:'RB9',dsp:0.20},
-  topY:{r:'sec',n:'เหล็กบนขวางบันได — ตามความกว้าง b',q:'sp',ds:'RB9',dsp:0.20},
-  riser:{r:'sec',n:'เหล็กเสริมลูกตั้งบันได — ต่อขั้น',q:'n',ds:'DB12',dn:1},
-  tread:{r:'sec',n:'เหล็กเสริมลูกนอนบันได — ต่อขั้น',q:'n',ds:'DB12',dn:1}}};
+};
 var DEFL={footing:['botX','botY','dowel'],column:['vert','tie'],beam:['top','bot','stir'],
- slab:['botX','botY'],wall:['vert','tie'],stair:['botX','topX','botY','topY','riser','tread']};
+ slab:['botX','botY'],wall:['vert','tie']};
 var DEFDIM={footing:{b:1.80,L:1.80,h:0.40},column:{b:0.40,L:0.40,h:3.50},beam:{b:0.30,L:6.00,h:0.60},
- slab:{b:4.00,L:5.00,h:0.12},wall:{b:0.20,L:4.00,h:3.00},stair:{b:1.50,L:3.80,h:0.15}};
+ slab:{b:4.00,L:5.00,h:0.12},wall:{b:0.20,L:4.00,h:3.00}};
 
 var S={user:null,project:null,cat:'footing',floor:'Floor 1',zone:'Zone 1',members:[],bbs:[],sums:[],cutPlans:[],
  inv:[],waste:[],hist:[],raw:'',pdfName:'',loading:false,page:'s2',readonly:false,opt:{cover:false}};
@@ -540,8 +534,8 @@ function openProject(code){
  var lk=p.lockBy&&p.lockBy!==S.user.id;
  S.project=p;
  try{var o=JSON.parse(localStorage.getItem(KEY+'_data_'+code)||'{}');
-  S.bbs=o.bbs||[];S.sums=o.sums||[];S.members=o.members||[];S.inv=o.inv||[];S.waste=o.waste||[];S.cutPlans=o.cutPlans||[];
-  S.hist=o.hist||[];S.raw=o.raw||'';S.pdfName=o.pdfName||'';S.cat=o.cat||'footing';
+  S.bbs=(o.bbs||[]).filter(function(x){return x.cat!=='stair'});S.sums=(o.sums||[]).filter(function(x){return x.cat!=='stair'});S.members=(o.members||[]).filter(function(m){return m.cat!=='stair'});S.inv=(o.inv||[]).filter(function(x){return x.cat!=='stair'});S.waste=(o.waste||[]).filter(function(x){return x.cat!=='stair'});S.cutPlans=o.cutPlans||[];
+  S.hist=o.hist||[];S.raw=o.raw||'';S.pdfName=o.pdfName||'';S.cat=CATS.some(function(c){return c.k===o.cat})?o.cat:'footing';
   S.floor=o.floor||'Floor 1';S.zone=o.zone||'Zone 1';S.opt=o.opt||{cover:false};}catch(e){}
  S.members.forEach(function(m){if(m.id>=uid)uid=m.id+1;(m.layers||[]).forEach(function(l){if(l.id>=uid)uid=l.id+1})});
  S.members.forEach(function(m){migrate(m)});
@@ -560,7 +554,6 @@ function migrate(m){
    if(d.r!=='main'&&STEEL[old.stir])ly.size=old.stir;
    if(d.q==='sp'&&old.sp>0)ly.sp=old.sp;});
  }
- if(m.cat==='stair'&&m.layers){m.layers.forEach(function(ly){if(ly.pl==='main')ly.pl='botX';else if(ly.pl==='dist')ly.pl='botY';});['topX','topY'].forEach(function(pl){if(!m.layers.some(function(ly){return ly.pl===pl}))m.layers.push(mkLayer('stair',pl));});}
  if(m.cat==='wall'&&m.layers){m.layers.forEach(function(ly){if(ly.mode!=='manual'&&!(+ly.sp>0)){var d=PL.wall[ly.pl];ly.sp=d.dsp||0.20;}if(ly.mode!=='manual')ly.mode='auto';});}
  if(m.mult===undefined){m.multManual=false;m.mult=autoMult(m);}
 }
@@ -649,7 +642,7 @@ function buildCats(){
 function renderLegend(){
  var c=CATOF(S.cat);
  $('dimLegend').innerHTML='<b>'+c.nm+' ('+c.sym+')</b> · ความหมายขนาด: '+c.dim.b+' · '+c.dim.L+' · '+c.dim.h+
-  '<br>หลักการคิด: <b>'+c.basis+'</b> แล้วคูณ <b>'+c.multTxt+'</b> · ฐานรากใช้ L/h สำหรับแกนหลัก และ b/h สำหรับแกนรอง · พื้นงอขึ้นตาม h · ผนังใช้แกนตั้งและปลอกใหญ่ b×L · บันไดคำนวณลูกตั้ง/ลูกนอนจากจำนวนขั้น';
+  '<br>หลักการคิด: <b>'+c.basis+'</b> แล้วคูณ <b>'+c.multTxt+'</b> · ฐานรากใช้ L/h สำหรับแกนหลัก และ b/h สำหรับแกนรอง · พื้นงอขึ้นตาม h · ผนังใช้แกนตั้งและปลอกใหญ่ b×L';
 }
 function pickCat(k){S.cat=k;buildCats();renderLegend();crumb();}
 function ctxChange(){
@@ -708,7 +701,7 @@ function loadFile(inp){
 
 function markPattern(cat){
  return {footing:/\bF\s*-?\s*(\d{1,2}[A-Z]?)\b/g,column:/\bC\s*-?\s*(\d{1,2}[A-Z]?)\b/g,beam:/\bB\s*-?\s*(\d{1,2}[A-Z]?)\b/g,
-  slab:/\b(FS|S)\s*-?\s*(\d{1,2}[A-Z]?)\b/g,wall:/\bSW\s*-?\s*(\d{1,2}[A-Z]?)\b/g,stair:/\bST\s*-?\s*(\d{1,2}[A-Z]?)\b/g}[cat];
+  slab:/\b(FS|S)\s*-?\s*(\d{1,2}[A-Z]?)\b/g,wall:/\bSW\s*-?\s*(\d{1,2}[A-Z]?)\b/g}[cat];
 }
 function scanSpec(txt){
  var r={mainSize:null,mainQty:0,stirSize:null,sp:0,dims:[]},m,best=0;
@@ -756,14 +749,14 @@ function aiRead(all){
 
 /* โมเดลชิ้นส่วน */
 function mkLayer(cat,pl){var d=PL[cat][pl];return {id:uid++,pl:pl,size:d.ds,n:d.dn||0,sp:d.dsp||0.20,nl:d.dnl||1,ends:2,mode:'auto'};}
-function refOf(m){var b=+m.b||0,L=+m.L||0,h=+m.h||0;return {footing:1,column:h,beam:L,slab:b*L,wall:h,stair:b*L}[m.cat]||0;}
+function refOf(m){var b=+m.b||0,L=+m.L||0,h=+m.h||0;return {footing:1,column:h,beam:L,slab:b*L,wall:h}[m.cat]||0;}
 function refTxt(m){var b=+m.b||0,L=+m.L||0,h=+m.h||0;
  return {footing:'1 ฐาน',column:'1 ต้น สูง '+f2(h)+' m',beam:'1 ตัว ยาว '+f2(L)+' m',slab:'1 แผ่น '+f2(b*L)+' m²',
-  wall:'1 ผืน สูง '+f2(h)+' m (ยาว '+f2(L)+' m)',stair:'1 ช่วง '+f2(b*L)+' m²'}[m.cat];}
+  wall:'1 ผืน สูง '+f2(h)+' m (ยาว '+f2(L)+' m)'}[m.cat];}
 function autoMult(m){return +((+m.qty||0)*refOf(m)).toFixed(3);}
 function newMember(cat,mark,conf,dims){
  var d=dims||DEFDIM[cat];
- var m={id:uid++,cat:cat,mark:mark,qty:1,b:d.b,L:d.L,h:d.h,steps:10,riser:0.17,tread:0.28,mult:0,multManual:false,conf:conf,sel:true,open:false,
+ var m={id:uid++,cat:cat,mark:mark,qty:1,b:d.b,L:d.L,h:d.h,mult:0,multManual:false,conf:conf,sel:true,open:false,
   floor:S.floor,zone:S.zone,layers:DEFL[cat].map(function(p){return mkLayer(cat,p)})};
  m.mult=autoMult(m);return m;
 }
@@ -817,7 +810,6 @@ function geo(m,ly){
  var def=PL[m.cat]&&PL[m.cat][ly.pl];if(!def||!STEEL[ly.size])return null;
  var c=cov(m.cat),b=+m.b||0,L=+m.L||0,h=+m.h||0,sz=ly.size,db=STEEL[sz].d/1000;
  var lp=lapLen(sz),sp=+ly.sp>0?+ly.sp:0.20,n=Math.max(0,Math.round(+ly.n||0)),nl=Math.max(1,Math.round(+ly.nl||1));
- var steps=Math.max(0,Math.round(+m.steps||0)),riser=+m.riser||0,tread=+m.tread||0;
  function cnt(span){return span>0?Math.floor(span/sp+1e-9)+1:0}
  function D(nm,v){return seg(v-2*c,nm+' = '+f2(v)+(c?' − 2×'+f3(c):'')+' ตามแบบ')}
  function HK(len,t){return seg(len,t,1)}
@@ -851,25 +843,10 @@ function geo(m,ly){
   /* ผนัง: เหล็กแกนตั้งคำนวณจาก @ ตามความยาวผนัง หรือกำหนดจำนวนเอง; แกนรองเป็นปลอกใหญ่ b × L */
   if(p==='vert'){shape='S00';segs=[seg(h,'ความสูงผนัง h = '+f2(h)),seg(lp,'ระยะทาบ '+f2(lp))];per=(ly.mode==='manual'?n:cnt(L-2*c));}
   else{shape='S51';segs=TIE('b',b,'L',L);per=(ly.mode==='manual'?n:cnt(h-2*c));}
- }else{
-  var slope=(steps>0&&riser>0&&tread>0)?steps*Math.sqrt(riser*riser+tread*tread):L;
-  var ends=Math.max(1,Math.min(2,Math.round(+ly.ends||2)));
-  if(p==='botX'||p==='topX'){
-   /* เหล็กบนและเหล็กล่างตามแนวลาด: รูปดัดซิกแซกตามลูกนอน/ลูกตั้งจริง */
-   shape='S21';if(ends>=1)segs.push(HK(h,'งอปลายตามความหนาท้องบันได h ('+f2(h)+')'));
-   for(var si=0;si<steps;si++){segs.push(seg(tread,'ลูกนอนขั้น '+(si+1)+' = '+f2(tread)));segs.push(seg(riser,'ลูกตั้งขั้น '+(si+1)+' = '+f2(riser)));}
-   if(ends===2)segs.push(HK(h,'งอปลายตามความหนาท้องบันได h ('+f2(h)+')'));
-   per=cnt(b-2*c);
-  }else if(p==='botY'||p==='topY'){
-   /* เหล็กบน/ล่างขวางบันได คิดเหมือนเหล็กพื้นตามความกว้าง b */
-   shape=ends===1?'S11':'S21';segs=[HK(h,'งอปลายตามความหนาท้องบันได h ('+f2(h)+')'),D('b',b)];if(ends===2)segs.push(HK(h,'งอปลายตามความหนาท้องบันได h ('+f2(h)+')'));per=cnt(slope-2*c);
-  }else if(p==='riser'){shape='S00';segs=[D('b (ความกว้างเหล็กลูกตั้ง)',b)];per=steps*n;}
-  else if(p==='tread'){shape='S00';segs=[D('b (ความกว้างเหล็กลูกนอน)',b)];per=steps*n;}
- }
+ }else{return null;}
  per*=nl;
  var sum=0;segs.forEach(function(s){sum+=s.len});
  var bendCount=SHAPES[shape].bends||0;
- if(k==='stair'&&(p==='botX'||p==='topX'))bendCount=(steps*2)+Math.max(1,Math.min(2,Math.round(+ly.ends||2)));
  var ded=bendCount*2*db,cut=roundUp5(sum-ded);
  var valid=segs.every(function(s){return s.len>0})&&per>0&&cut>0;
  var desc=def.n.split(' — ')[0]+' '+sz+(m.cat==='wall'?(ly.mode==='manual'?' '+n+' ชุด/เส้น (กำหนดเอง)':' @'+f2(sp)+' m'):(def.q==='n'?' '+n+' เส้น':' @'+f2(sp)))+(nl>1?' × '+nl+' ชั้น':'');
@@ -900,7 +877,7 @@ function renderMembers(){
   h+='<tr'+(m.open?' style="background:#FFF7ED"':'')+'>'+
    '<td><input type="checkbox" style="width:18px;height:18px"'+(m.sel?' checked':'')+dis+' onchange="togM('+m.id+')"></td>'+
    '<td><b>'+c.nm+'</b><div class="unit">'+c.sym+'</div></td>'+
-   '<td><input value="'+esc(m.mark)+'" style="width:72px;padding:5px"'+dis+' onchange="updM('+m.id+',\'mark\',this.value)">'+(m.cat==='stair'?'<div class="unit">ขั้น <input type="number" min="1" step="1" value="'+(m.steps||10)+'" style="width:48px;padding:3px"'+dis+' onchange="updM('+m.id+',\'steps\',this.value)"></div><div class="unit">ลูกตั้ง <input type="number" min="0.01" step="0.01" value="'+(m.riser||0.17)+'" style="width:48px;padding:3px"'+dis+' onchange="updM('+m.id+',\'riser\',this.value)"> m</div><div class="unit">ลูกนอน <input type="number" min="0.01" step="0.01" value="'+(m.tread||0.28)+'" style="width:48px;padding:3px"'+dis+' onchange="updM('+m.id+',\'tread\',this.value)"> m</div>':'')+'</td>'+
+   '<td><input value="'+esc(m.mark)+'" style="width:72px;padding:5px"'+dis+' onchange="updM('+m.id+',\'mark\',this.value)">'+'</td>'+
    '<td>'+num('qty',58,'1','จำนวนชิ้นส่วน')+'<div class="unit">ชิ้น</div></td>'+
    '<td>'+num('b',72,'0.01',c.dim.b)+'<div class="unit">'+c.dim.b+'</div></td>'+
    '<td>'+num('L',72,'0.01',c.dim.L)+'<div class="unit">'+c.dim.L+'</div></td>'+
@@ -932,7 +909,7 @@ function layerRow(m,r,dis,sizes){
   var szo=sizes.map(function(s){return '<option'+(s===ly.size?' selected':'')+'>'+s+'</option>'}).join('');
   return '<tr><td><span class="rtag r-'+d.r+'">'+ROLES[d.r]+'</span></td>'+
    '<td><select style="width:260px"'+dis+on(ly.id,'pl')+'>'+opts+'</select></td>'+
-   '<td><select style="width:84px"'+dis+on(ly.id,'size')+'>'+szo+'</select>'+((m.cat==='slab'||(m.cat==='stair'&&['botX','topX','botY','topY'].indexOf(ly.pl)>=0))?'<div class="unit">งอ <select style="width:54px;padding:3px"'+dis+on(ly.id,'ends')+'><option value="1"'+((+ly.ends||2)===1?' selected':'')+'>1 ข้าง</option><option value="2"'+((+ly.ends||2)===2?' selected':'')+'>2 ข้าง</option></select></div>':'')+(m.cat==='wall'?'<div class="unit"><select style="width:100px;padding:3px"'+dis+on(ly.id,'mode')+'><option value="auto"'+((ly.mode||'auto')==='auto'?' selected':'')+'>คำนวณ @</option><option value="manual"'+(ly.mode==='manual'?' selected':'')+'>ระบุจำนวน</option></select></div>':'')+'</td>'+
+   '<td><select style="width:84px"'+dis+on(ly.id,'size')+'>'+szo+'</select>'+(m.cat==='slab'?'<div class="unit">งอ <select style="width:54px;padding:3px"'+dis+on(ly.id,'ends')+'><option value="1"'+((+ly.ends||2)===1?' selected':'')+'>1 ข้าง</option><option value="2"'+((+ly.ends||2)===2?' selected':'')+'>2 ข้าง</option></select></div>':'')+(m.cat==='wall'?'<div class="unit"><select style="width:100px;padding:3px"'+dis+on(ly.id,'mode')+'><option value="auto"'+((ly.mode||'auto')==='auto'?' selected':'')+'>คำนวณ @</option><option value="manual"'+(ly.mode==='manual'?' selected':'')+'>ระบุจำนวน</option></select></div>':'')+'</td>'+
    '<td><input type="number" min="0" step="1" value="'+(ly.n||0)+'" style="width:60px"'+((d.q==='n'||(m.cat==='wall'&&ly.mode==='manual'))?dis:' disabled')+on(ly.id,'n')+'></td>'+
    '<td><input type="number" min="0" step="0.01" value="'+(ly.sp||0)+'" style="width:70px"'+((d.q==='sp'||(m.cat==='wall'&&ly.mode!=='manual'))?dis:' disabled')+on(ly.id,'sp')+'></td>'+
    '<td><input type="number" min="1" step="1" value="'+(ly.nl||1)+'" style="width:54px"'+dis+on(ly.id,'nl')+'></td>'+
@@ -1245,7 +1222,7 @@ function renderRef(){
   '<tr><td>ระยะปลายงอ 90° (หมวดทั่วไป)</td><td>ACI 318-19 §25.3.1</td><td>12db ≥ 150 mm</td></tr>'+
   '<tr><td>ระยะงอ 90° ฐานราก</td><td>ตามขนาดชิ้นส่วน</td><td>แกนหลักใช้ L และ h; แกนรองใช้ b และ h</td></tr>'+
   '<tr><td>ระยะงอ 90° พื้น</td><td>ตามความหนาพื้น</td><td>งอขึ้น 1 หรือ 2 ข้าง ใช้ระยะ h ตามความหนาพื้น</td></tr>'+
-  '<tr><td>ผนัง / บันได</td><td>ระบุจำนวนและขนาด</td><td>ผนัง: แกนตั้ง + ปลอกใหญ่ b×L; บันได: คำนวณลูกตั้งและลูกนอนตามจำนวนขั้น</td></tr>'+ 
+  '<tr><td>ผนัง</td><td>ระบุจำนวนและขนาด</td><td>แกนตั้ง + ปลอกใหญ่ b×L</td></tr>'+ 
   '<tr><td>ตะขอปลอก 135°</td><td>ACI 318-19 §25.3.2</td><td>6db ≥ 75 mm</td></tr>'+
   '<tr><td>Ø ดัดต่ำสุด เหล็กหลัก</td><td>ACI 318-19 §25.3.1</td><td>6db (DB10–DB25) · 8db (DB28–DB32) · ปลอก 4db</td></tr>'+
   '<tr><td>ระยะหักรวมจากการดัด (สูตรระบบ)</td><td>ตามจำนวนจุดงอจริงของ Shape</td><td>จำนวนจุดที่งอ × 2 × db</td></tr>'+
